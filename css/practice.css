@@ -981,7 +981,7 @@ body.practice-focus .practice-stage:is(.running, .inspecting) #hintButton {
   display: block;
 }
 
-/* 練習の知らせ（対象を進めたとき。js/practice.js の notice）。
+/* 練習の知らせ（対象を進めたとき・選んだグループを覚え終えたとき。js/practice.js の notice）。
    タイマーのカードの、ボタンのすぐ下に重ねて出す（.practice-toast-anchor は高さ 0 で、ほかを押し下げない）。
    長いときは下（結果の上の方）に重なって伸びる。色は画面の下の知らせ（css/common.css の .site-toast）と同じ控えめな青 */
 .practice-toast-anchor {
@@ -1032,6 +1032,22 @@ body.practice-focus .practice-stage:is(.running, .inspecting) #hintButton {
 }
 .practice-toast-close:hover {
   background: rgba(0, 0, 0, .06);
+}
+/* 知らせの中の「次のグループ（E）へ」（白地に緑の枠と字。塗りつぶすと目立ちすぎるため） */
+.practice-toast-action {
+  margin-top: .4rem;
+  padding: .2rem .8rem;
+  border: 1px solid #198754;
+  border-radius: 50rem;
+  background: #fff;
+  color: #198754;
+  font-size: .85rem;
+}
+.practice-toast-action:hover,
+.practice-toast-action:focus-visible {
+  border-color: #198754;
+  background: #e8f3ee;
+  color: #146c43;
 }
 @media (prefers-reduced-motion: reduce) {
   .practice-toast {

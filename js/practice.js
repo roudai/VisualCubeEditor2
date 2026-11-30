@@ -535,6 +535,66 @@
     changeSettings({ groups: groups });
   }
 
+  // 「次のグループ」を探す単位（今の並びのグループ・段階）。{ keys（chosenGroups の key）, save（保存する値）, label, cases }。
+  // 2段（ZBLL の OCLL → 小グループ）は今の選び方と同じ段：OCLL を丸ごと選んでいれば OCLL、小グループで絞っていれば小グループ
+  // （最後の小グループの次は、次の OCLL の最初の小グループ）
+  function groupUnits(set) {
+    const stage = byStage(set);
+    const sections = CS.list(inScope(set), stage);
+    if (!stage && CS.isTwoLevel(sections)) {
+      const t = CS.twoLevel(sections, chosenGroups(set) || new Set());
+      if (!t.refine) {
+        return t.parents.map((p) => {
+          const name = I.t(`stage.${set}.${p.key}`);
+          return {
+            keys: p.groups,
+            save: p.groups,
+            label: name.startsWith('stage.') ? p.key : name,
+            cases: sections.filter((s) => p.groups.includes(s.key)).flatMap((s) => s.cases),
+          };
+        });
+      }
+      return sections.map((s) => ({ keys: [s.key], save: [s.key], label: s.key, cases: s.cases }));
+    }
+    return sections.map((s) => ({ keys: [s.key], save: [stage ? s.stage : s.key], label: s.label, cases: s.cases }));
+  }
+  // 選んだグループ（段階）のケースがすべて習得済みのとき、次に練習するグループ。
+  // 返り値：null（グループを選んでいない・まだ習得済みでないケースがある）/ { unit }（次のグループ）/ { unit: null }（すべて習得済み）。
+  // 「次」は今の並び（覚える順なら段階、グループ順ならグループ）で、選んでいる中でいちばん後ろのものの次。
+  // すべて習得済みのグループは飛ばし、後ろに無ければ前に戻って探す（飛ばしたグループがあれば、それを練習する）。MegaminxImageEditor d5ed381
+  function nextGroup(set) {
+    const chosen = chosenGroups(set);
+    if (!chosen || !DATA[set]) return null;
+    const cases = inSelection(set);
+    if (!cases.length || cases.some((c) => P.statusOf(set, c.name) !== 'learned')) return null;
+    const units = groupUnits(set);
+    const picked = (u) => u.keys.some((k) => chosen.has(k));
+    let last = -1;
+    units.forEach((u, i) => {
+      if (picked(u)) last = i;
+    });
+    const order = units.slice(last + 1).concat(units.slice(0, last + 1));
+    const unit = order.find((u) => !picked(u) && u.cases.some((c) => P.statusOf(set, c.name) !== 'learned'));
+    return { unit: unit || null };
+  }
+  // 次のグループに置き換えて練習する（対象は、そのグループにケースのある最初の状態：未習得 → 練習中）
+  function goNextGroup(set, unit) {
+    const groups = Object.assign({}, prefs.groups, { [groupsKey(set)]: unit.save });
+    const filter = FILTER_FLOW.find((f) => unit.cases.some((c) => P.statusOf(set, c.name) === f)) || 'new';
+    hideToast();
+    changeSettings({ groups: groups, filter: filter });
+  }
+  // 知らせの中の「次のグループ（E）へ」のボタン（白地に緑の枠と字）。次が無いときは null。
+  // 設定の欄には出さない（覚え終えたグループをわざと選んで復習しているときも出続けて邪魔になり、スマホでは見えないため）
+  function nextGroupButton(set, unit) {
+    if (!unit) return null;
+    const b = el('button', 'btn btn-sm practice-toast-action');
+    b.type = 'button';
+    I.set(b, byStage(set) ? 'practice.nextStage' : 'practice.nextGroup', { name: unit.label });
+    b.addEventListener('click', () => goNextGroup(set, unit));
+    return b;
+  }
+
   // 設定を変えたら保存し、（しきい値以外なら）次の問題を出し直す
   function changeSettings(change, renew) {
     savePrefs(change);
@@ -578,7 +638,9 @@
   // keepTime: 解き終わったとき（PLL / OLL / 通し）。タイムを 0.00 に戻さず、次のインスペクション・計測が始まるまで出したままにする
   // 対象（未習得 → 練習中 → 習得済み）を、ケースのある次の状態に進める。進めたら true。
   // 解いたあと（next(true)）に今の対象のケースが無くなったときだけ呼ぶ（自分で対象を選んだ直後・スキップでは進めない）。
-  // 戻る向き（取り消して未習得が戻ったなど）・「すべて」では切り替えない。進めたらタイマーのボタンのすぐ下に知らせる（notice）
+  // 戻る向き（取り消して未習得が戻ったなど）・「すべて」では切り替えない。進めたらタイマーのボタンのすぐ下に知らせる（notice）。
+  // グループを選んでいて、そのケースがすべて習得済みになったときは「選んだグループのケースがすべて習得済みになりました」と、
+  // 「次のグループ（E）へ」のボタンを出す（すべてのグループを習得済みなら「すべてのグループを習得しました」）
   const FILTER_FLOW = ['new', 'learning', 'learned'];
   function advanceFilter() {
     const from = prefs.filter;
@@ -588,10 +650,18 @@
     if (!to) return false;
     savePrefs({ filter: to });
     renderSettings();
+    const done = to === 'learned' ? nextGroup(prefs.set) : null;
+    if (done) {
+      const set = prefs.set;
+      const stage = byStage(set);
+      const key = done.unit ? (stage ? 'practice.stagesLearned' : 'practice.groupsLearned') : stage ? 'practice.allStagesLearned' : 'practice.allGroupsLearned';
+      notice(key, null, nextGroupButton(set, done.unit));
+      return true;
+    }
     notice('practice.filterAdvanced', { from: I.t('status.' + from), to: I.t('status.' + to) });
     return true;
   }
-  // 練習の知らせ（今は対象を進めた知らせだけ。css/practice.css の .practice-toast）。× か 10 秒か、次の計測を始めたら（setState）閉じる。
+  // 練習の知らせ（対象を進めた知らせ・選んだグループを覚え終えた知らせ。action はその下に置くボタン。css/practice.css の .practice-toast）。× か 10 秒か、次の計測を始めたら（setState）閉じる。
   // タイマーのカードの、ボタン（スキップ・ヒント）のすぐ下に重ねて出す（どの画面の幅でも、全画面でも）。止めた直後に見ているところで、
   // 高さ 0 の .practice-toast-anchor に置くので結果・最近の記録を押し下げない（出し入れで画面がずれない）。長いときは下に重なって伸びる。
   // 「出せるケースがありません」が出ているときは、その文の下に出す（next で置き直す）。MegaminxImageEditor c1f37db
@@ -613,7 +683,7 @@
     // × を押したあと、スペースキーが隠れた × を押してしまわないようにフォーカスを外す
     if (box.contains(document.activeElement)) document.activeElement.blur();
   }
-  function notice(key, params) {
+  function notice(key, params, action) {
     let box = $('practiceToast');
     if (!box) {
       box = el('div', 'practice-toast');
@@ -628,6 +698,7 @@
     I.set(close, 'account.toastClose', null, 'aria-label');
     close.addEventListener('click', hideToast);
     box.replaceChildren(close, text);
+    if (action) box.append(action);
     // 出るときに少し大きくなって戻る（動きを減らす設定では動かさない。css/practice.css）
     box.classList.remove('show');
     void box.offsetWidth;
