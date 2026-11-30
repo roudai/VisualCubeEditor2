@@ -51,6 +51,7 @@ URL: https://visualcube.roudai.net/
 
 ### Account and languages
 - English and Japanese, switchable on every page
+- Light and dark themes. It follows your device setting by default; the button in the navbar switches it (saved on that device only)
 - Everything is saved in your browser. Signing in with Google, Facebook or GitHub (Firebase) also saves your settings,
   progress, own algorithms and practice records to your account, so you can use them on any device.
   The account is shared with [Megaminx Image Editor](https://github.com/roudai/MegaminxImageEditor)
@@ -132,7 +133,7 @@ and every scramble is verified.
 | `data/` | Source data (algorithms, learning order, scrambles). Do not put a folder named like a page (`pll/`, `oll/`, …) at the root: GitHub Pages would serve the folder for `/pll` |
 | `tools/` | Data builders, scramble generator, local server |
 | `test/` | Tests |
-| `reference/` | Specifications (Japanese): `PLL_SPEC.md`, `OLL_SPEC.md`, `COLL_SPEC.md`, `ZBLL_SPEC.md`, `PRACTICE_SPEC.md`, `I18N_SPEC.md`, `CLOUD_SYNC_SPEC.md` |
+| `reference/` | Specifications (Japanese): `PLL_SPEC.md`, `OLL_SPEC.md`, `COLL_SPEC.md`, `ZBLL_SPEC.md`, `PRACTICE_SPEC.md`, `I18N_SPEC.md`, `CLOUD_SYNC_SPEC.md`, `SITE_SPEC.md` (themes) |
 | `library/` | VisualCube TS (`srVisualizer.min.js`) |
 | `firestore.rules` | Firestore security rules (shared with Megaminx Image Editor) |
 

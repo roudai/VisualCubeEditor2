@@ -46,6 +46,7 @@ URL：https://visualcube.roudai.net/
 
 ### アカウントと言語
 - 日本語と英語。どのページでも切り替えられます
+- ライト・ダークの表示。既定は端末の設定に合わせ、ナビバーのボタンで切り替えられます（その端末にだけ保存します）
 - 内容はすべてブラウザに保存されます。Google・Facebook・GitHub でログインすると（Firebase）、設定・習得状況・自分の手順・練習の記録を
   アカウントにも保存し、どの端末でも同じ状態で使えます。アカウントは [Megaminx Image Editor](https://github.com/roudai/MegaminxImageEditor) と共通です
 - アカウントのデータは、プライバシーポリシーのページからいつでもご自身で削除できます
@@ -119,7 +120,7 @@ node tools/build-scrambles.js    # → js/{pll,oll,coll,zbll}-scrambles.js（全
 | `data/` | 元データ（手順・覚える順・スクランブル）。ページと同じ名前のフォルダ（`pll/`・`oll/` など）をルートに置かないこと（GitHub Pages で `/pll` がフォルダの方を見てしまうため） |
 | `tools/` | データの生成、スクランブルの生成、ローカルのサーバー |
 | `test/` | テスト |
-| `reference/` | 仕様書：`PLL_SPEC.md`・`OLL_SPEC.md`・`COLL_SPEC.md`・`ZBLL_SPEC.md`・`PRACTICE_SPEC.md`・`I18N_SPEC.md`・`CLOUD_SYNC_SPEC.md` |
+| `reference/` | 仕様書：`PLL_SPEC.md`・`OLL_SPEC.md`・`COLL_SPEC.md`・`ZBLL_SPEC.md`・`PRACTICE_SPEC.md`・`I18N_SPEC.md`・`CLOUD_SYNC_SPEC.md`・`SITE_SPEC.md`（テーマ） |
 | `library/` | VisualCube TS（`srVisualizer.min.js`） |
 | `firestore.rules` | Firestore のセキュリティルール（Megaminx Image Editor と共通） |
 
