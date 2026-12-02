@@ -34,6 +34,13 @@
  *                                     たまたまの1回で目立たないよう、全体の平均（overall）で prior 回（既定 2）解いたものとして足す
  *   pickWeighted(list, weightOf, random)
  *                                   list から weightOf(item) に比例した確率で1つ選ぶ（重みがすべて 0 以下なら一様。random 既定 Math.random）
+ *   resultChoices(judged, hinted, sec)
+ *                                   練習の結果で選べる、その回の判定（'learned' | 'learning' | 'dnf' の配列）。タイムの判定が習得済み
+ *                                     （ヒントなし）なら 3 つ、目安を超えた・ヒントを見た回は練習中・解けなかったの 2 つ、
+ *                                     計測中に「解けなかった」で記録した回（sec が null）は選ばせない（空の配列）
+ *   choiceResult(choice, sec)       選んだ判定の記録の中身 { status, sec }（解けなかったならタイムは null、習得済み以外は練習中）
+ *   reviseLog(log, at, name, change)
+ *                                   練習の記録のうち日時 at・ケース name の 1 件に change を足した新しい配列（ほかはそのまま）
  *   floorShare(list, weightOf, isFavored, minShare)
  *                                   isFavored のものが選ばれる割合が minShare より小さければ、その重みだけ同じ倍率で大きくして
  *                                     ちょうど minShare にした重みの関数（もともと以上・片方しか無ければ weightOf のまま）。
@@ -297,6 +304,19 @@
     return list[list.length - 1];
   }
 
+  function resultChoices(judged, hinted, sec) {
+    if (typeof sec !== 'number') return [];
+    return judged === 'learned' && !hinted ? ['learned', 'learning', 'dnf'] : ['learning', 'dnf'];
+  }
+
+  function choiceResult(choice, sec) {
+    return { status: choice === 'learned' ? 'learned' : 'learning', sec: choice === 'dnf' ? null : sec };
+  }
+
+  function reviseLog(log, at, name, change) {
+    return (Array.isArray(log) ? log : []).map((e) => (e && e.at === at && e.name === name ? Object.assign({}, e, change) : e));
+  }
+
   // list のうち isFavored のものが選ばれる割合（重みの合計の割合）が minShare より小さければ、そのものの重みを
   // 同じ倍率で大きくして、ちょうど minShare にした重みの関数を返す。もともと minShare 以上なら・片方しか無ければ weightOf のまま
   function floorShare(list, weightOf, isFavored, minShare) {
@@ -459,6 +479,9 @@
     weakScores: weakScores,
     pickWeighted: pickWeighted,
     floorShare: floorShare,
+    resultChoices: resultChoices,
+    choiceResult: choiceResult,
+    reviseLog: reviseLog,
     wrapAuf: wrapAuf,
     joinMoves: joinMoves,
     isInverseOf: isInverseOf,

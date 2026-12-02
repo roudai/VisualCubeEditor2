@@ -825,6 +825,31 @@ body.practice-focus .practice-stage:is(.running, .inspecting) #hintButton {
   color: var(--mx-text-600);
   font-size: .78rem;
 }
+/* その回の判定の切り替え（習得済み・練習中・解けなかった。js/practice.js の verdictSwitch）：設定と同じセグメント型を小さく。
+   選んでいるものは判定の色の文字（習得済みは緑、練習中・解けなかったは琥珀）。右に小さく理由（「3秒以内」など） */
+.practice-verdict-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .2rem .5rem;
+}
+.practice-verdict-choices {
+  padding: 2px;
+}
+.practice-verdict-choices button {
+  padding: .1rem .6rem;
+  font-size: .8rem;
+}
+.practice-verdict-choices button.active.learned {
+  color: var(--practice-learned);
+}
+.practice-verdict-choices button.active:is(.learning, .dnf) {
+  color: var(--practice-learning);
+}
+.practice-verdict-reason {
+  color: var(--mx-text-600);
+  font-size: .75rem;
+}
 .practice-result-actions {
   display: inline-flex;
   gap: .75rem;

@@ -309,6 +309,33 @@ test('weakScores：回数の少ないケースを全体の平均に寄せる。�
   assert.equal(P.weakScores(log, { set: 'pll', dnfAs: 16, prior: 0 }).scores.B, 16);
 });
 
+test('resultChoices：目安以内なら 3 つ、目安を超えた・ヒントを見た回は 2 つ、解けなかったで記録した回は選ばせない', () => {
+  assert.deepEqual(P.resultChoices('learned', false, 2.4), ['learned', 'learning', 'dnf']);
+  assert.deepEqual(P.resultChoices('learning', false, 5.3), ['learning', 'dnf']);
+  assert.deepEqual(P.resultChoices('learned', true, 2.4), ['learning', 'dnf']); // ヒントを見た回は習得済みにしない
+  assert.deepEqual(P.resultChoices('learning', false, null), []);
+});
+
+test('choiceResult：解けなかったならタイムを消し、習得済み以外は練習中', () => {
+  assert.deepEqual(P.choiceResult('learned', 2.4), { status: 'learned', sec: 2.4 });
+  assert.deepEqual(P.choiceResult('learning', 2.4), { status: 'learning', sec: 2.4 });
+  assert.deepEqual(P.choiceResult('dnf', 2.4), { status: 'learning', sec: null });
+});
+
+test('reviseLog：日時とケースが同じ 1 件だけ書き換える', () => {
+  const log = [
+    { at: 2, set: 'pll', name: 'Aa', sec: 2.4, status: 'learned', hint: false },
+    { at: 1, set: 'pll', name: 'Aa', sec: 3, status: 'learned', hint: false },
+    { at: 2, set: 'pll', name: 'Ab', sec: 4, status: 'learned', hint: false },
+  ];
+  const out = P.reviseLog(log, 2, 'Aa', { sec: null, status: 'learning' });
+  assert.deepEqual(out[0], { at: 2, set: 'pll', name: 'Aa', sec: null, status: 'learning', hint: false });
+  assert.equal(out[1], log[1]);
+  assert.equal(out[2], log[2]);
+  assert.equal(log[0].sec, 2.4); // 元の配列は変えない
+  assert.deepEqual(P.reviseLog(undefined, 1, 'Aa', {}), []);
+});
+
 test('floorShare：好むものの割合が下限より小さいときだけ、その重みを大きくしてちょうど下限にする', () => {
   const share = (list, weightOf, fav) => {
     const sum = (xs) => xs.reduce((s, x) => s + weightOf(x), 0);
