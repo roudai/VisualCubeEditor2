@@ -73,6 +73,8 @@
       <p class="text-muted small mb-2" data-i18n="list.ollIntro">Click a case to open it in the editor. Click the circle to mark your progress.</p>
       <p class="small mb-2"><a href="/coll">COLL ›</a><a href="/zbll" class="ms-3">ZBLL ›</a></p>
       <a id="practiceLink" href="/practice" class="btn btn-primary btn-sm mb-2 me-1" data-i18n="practice.listButton" data-i18n-title="practice.listButtonTitle">Practice</a>
+      <!-- 手順表 PDF：表示しているケースを A4 の PDF に（js/case-sheet.js）。ZIP と同じくパソコン向けなので、狭い画面（md 未満）では出さない -->
+      <button id="downloadPdf" type="button" class="btn btn-outline-secondary btn-sm mb-2 me-1 d-none d-md-inline-block" data-i18n="list.pdf">Algorithm sheet (PDF)</button>
       <button id="downloadZip" type="button" class="btn btn-outline-secondary btn-sm mb-2 d-none d-md-inline-block" title="57 cases as PNG, with the colors shown here and the image settings saved in the editor">Download ZIP</button>
       <!-- ZIP でダウンロードの確認（押してすぐにはダウンロードしない。js/cases.js の renderZipConfirm） -->
       <div id="zipConfirm" class="zip-confirm d-none d-md-flex" hidden></div>
@@ -92,6 +94,9 @@
     <script src="js/case-check.js"></script>
     <script src="js/custom-algs.js"></script>
     <script src="js/zip-store.js"></script>
+    <script src="js/plan-hit.js"></script>
+    <script src="js/pdf-writer.js"></script>
+    <script src="js/case-sheet.js"></script>
     <script src="js/progress.js"></script>
     <script src="js/cases.js"></script>
     <script src="js/firebase-config.js"></script>

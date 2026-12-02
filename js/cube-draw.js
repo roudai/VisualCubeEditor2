@@ -9,6 +9,7 @@
 //     同じ画像を PNG にした Blob を返す Promise（一括ダウンロード用。SVG → Image → canvas）
 //   CubeDraw.stickerColors(ucolor, scolor, fill)
 //     srVisualizer に渡す 54 枚の色（上面図に出ない場所は fill）
+// ブラウザでは window.CubeDraw、node では module.exports（stickerColors だけ使える。描画は srVisualizer と DOM が要る）
 //
 // ucolor・scolor は js/cube-state.js の toImageColors の結果（色は #rrggbb）:
 //   ucolor[0..8]   U 面（B を上にして左上から右へ・上から下へ）
@@ -70,5 +71,7 @@
     });
   }
 
-  window.CubeDraw = { draw: draw, pngBlob: pngBlob, stickerColors: stickerColors };
+  const api = { draw: draw, pngBlob: pngBlob, stickerColors: stickerColors };
+  if (typeof window !== 'undefined') window.CubeDraw = api;
+  if (typeof module === 'object' && module.exports) module.exports = api; // node（手順表の PDF（case-sheet.js）とそのテスト。stickerColors だけ使う）
 })();

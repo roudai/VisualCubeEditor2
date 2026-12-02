@@ -62,7 +62,7 @@ roudai.net の COLL（https://roudai.net/oll/coll/ ）に準拠する。
   ランダムな AUF を付けた状態をソルバで解き、その逆をスクランブルにする。各スクランブルがそのケースになることを確かめる（`verifyScramble`）
 
 ## 画面
-- 一覧（`coll.html`、URL は `/coll`）：PLL・OLL の一覧と同じ（習得状況、絞り込み、グループのボタン、練習する、ZIP、すべて未習得に戻す）
+- 一覧（`coll.html`、URL は `/coll`）：PLL・OLL の一覧と同じ（習得状況、絞り込み、グループのボタン、練習する、ZIP、手順表 PDF、すべて未習得に戻す）
   - 画像は PLL と同じ配色（エディタで保存した配色。OLL 配色のときは OLL を選ぶ前の配色）で、側面のエッジのステッカーをグレー（`#404040`）にする（`Progress.caseColors(c, scheme, 'coll')`）
   - ZIP は `visualcube-coll.zip`（中は `coll-21-1.png` など）
   - ナビバーにはリンクを置かない（ユーザーの回答）。OLL 一覧の説明の下に「COLL（十字完成のケースのコーナーを一度に揃える）›」のリンクを置く（以前は「COLL一覧（…）›」）

@@ -25,6 +25,7 @@ MegaminxImageEditor の `reference/I18N_SPEC.md` を VisualCube Editor 用に書
   （`js/main.js` の `t`。言語を切り替えると `I18N.onChange` で `lang` が変わり、Vue が描き直す）。ナビバーは `#app` の外なので `data-i18n`
   - いくつかの文をつないだ文など、その場で作って data に置く文（自分の手順の保存のメッセージ）は、文字ではなく作る関数を置き、computed（`lang` を読む。`myAlgText`）で作る。言語を切り替えたら、出ている間も訳し直す
 - その場で出す知らせ・結果（練習ページの結果の判定・取り消す・最近のベストと平均・取り消しました・削除しました など）も `I18N.t` で文字を入れるだけにしない（言語を切り替えても前の言語のまま残るため）。`I18N.set` を使う
+- `I18N.t(key, params, forLang)`：forLang（`'en'` / `'ja'`）を渡すと、今の言語ではなくその言語の文にする。一覧ページの手順表 PDF は日本語のフォントを持たないので、段階の見出し・並び・状態を英語で作る（`js/cases.js` の `sectionTitle(s, 'en')`）
 - 各ページで、ほかのスクリプトより先に `js/store.js` → `js/i18n.js` を読み込む
 - `test/pages.test.js` が、英語と日本語のキーがそろっていること、html と画面のスクリプトで使うキーがあることを確かめる
 

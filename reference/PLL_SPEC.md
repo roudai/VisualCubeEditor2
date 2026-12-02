@@ -253,6 +253,19 @@ Cube Voyage「PLLを覚える順番」（https://cubevoyage.net/how-to-solve/adv
 - 押してすぐにはダウンロードしない。ボタンの下に確認の行（「PLL の 21 ケースの画像（200px・背景は透明）を 1 つの ZIP にまとめてダウンロードしますか？」、**ダウンロード**・**キャンセル**、その下に「画像の大きさや色はエディタで変えられます」）を出し、ダウンロードで始める。ボタンをもう一度押すかキャンセルで閉じる。言語を変えると文を直す。OLL・COLL・ZBLL の一覧も同じ（`#zipConfirm`・`renderZipConfirm`）
 - 画像サイズ・Cube Color・背景はエディタで保存した設定（サイズは 100〜1000 px に収める。保存が無ければ 200 px、透明）。SVG を Image → canvas で PNG にする
 
+### 手順表 PDF（PLL・OLL・COLL・ZBLL 共通）
+- 一覧ページの「練習する」の右の **手順表 PDF**（Algorithm sheet (PDF)）で、**表示しているケース**を A4 縦の PDF にしてすぐダウンロードする（確認の行は出さない。軽いので）。ZIP と同じくパソコン向けなので、狭い画面（md 未満、幅 768px 未満）では表示しない（`d-none d-md-inline-block`）。表示が 0 件のときは押せない。ボタンの説明に件数
+  - 入るのは画面に出ている見出し・カードそのまま（状態のチップ・グループ / 段階の選択・並び。絞り込み中に状態を変えてまだ隠れていないカードも画面どおり入る。`js/cases.js` の `shownSections`）
+  - 各ケースは画像（一覧と同じ配色・キューブの色。背景は白）・ケース名・手順（自分の手順があればそれ）。習得状況・custom・逆手順の印は載せない
+  - 並べ方：1 ページ目の上にタイトル（`PLL algorithms`）と「件数 · 状態 · 並び · 日付」（状態は絞り込んでいるときだけ、並びは並びを切り替えられる種類だけ）、見出しごとに 1 行 4 枚のカード。行はページをまたがず、見出しだけがページの最後に残らない。グループが次のページに続くときは見出しに `(continued)`。OLL の番号順は見出し無し。下にサイトの URL（`https://visualcube.roudai.net/`）とページ番号
+  - 見出し・並び・状態の文字は英語（段階の名前も英語の訳。`I18N.t` の forLang）。グループ名・ケース名・手順はもともと英数字
+  - ファイル名：`visualcube-<pll|oll|coll|zbll>-algs.pdf`
+  - 全ケースのページ数：PLL 2（覚える順 4）、OLL 3（覚える順 5）、COLL 4、ZBLL 27（OCLL ごと 24。約 1MB）
+- 作り方：外部ライブラリは使わず、`js/pdf-writer.js`（最小の PDF 書き出し）と `js/case-sheet.js`（配置と描画）で作る（MegaminxImageEditor と同じ）
+  - 文字は PDF 標準のフォント（Helvetica・Helvetica-Bold・手順は Courier-Bold。埋め込まない）。日本語のフォントを持たないので、PDF の中の文字は英語だけ
+  - 画像はベクター（印刷しても線がにじまない）。srVisualizer の Plan 表示と同じ形を `js/plan-hit.js` の `PlanHit.shapes` で作る（U 面の下地をキューブの色で塗って太い線で縁取り、U 面のマスは 0.85 倍、縁は 0.94 倍にしてから外へずらす。線の太さも同じ）。色は `CubeDraw.stickerColors` で srVisualizer の並びにしてから引く。座標が srVisualizer の SVG と同じことを `test/plan-hit.test.js` で確かめる
+  - ストリームは無圧縮
+
 ## テスト（`test/pll-data.test.js`、`node --test test/pll-data.test.js`）
 
 - 21ケースを元データの順に含み、名前が重複しない。グループは5つで、件数（4・3・6・4・4）と並びが決めたとおり

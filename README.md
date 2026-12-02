@@ -30,6 +30,7 @@ URL: https://visualcube.roudai.net/
 - Order by group or by **learning order** (13 stages each for PLL and OLL). OLL can also be shown in number order (1–57)
 - Show only the groups or stages you pick, practice exactly those cases, and reset all progress (with undo)
 - Download all images as a ZIP, with the colors and image settings you saved in the editor
+- Save the cases shown as a printable A4 algorithm sheet (PDF)
 - ZBLL is grouped into 40 subsets (T / 2GLL, …) or 7 OCLL sets (T, U, L, H, Pi, Sune, Antisune)
 - The COLL and ZBLL lists are linked from the OLL list
 

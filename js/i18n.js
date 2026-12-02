@@ -2,7 +2,8 @@
  * 日本語・英語の切り替え（全ページ共通）。
  *
  *   I18N.lang                    今の言語（'en' / 'ja'）
- *   I18N.t(key, params)          訳した文（{name} のような部分を params で埋める）
+ *   I18N.t(key, params, forLang) 訳した文（{name} のような部分を params で埋める）。forLang（'en' / 'ja'）を渡すと今の言語ではなくその言語で
+ *                                （手順表の PDF は日本語のフォントを持たないので、見出しなどを英語で作る。js/cases.js）
  *   I18N.set(el, key, params, attr)
  *                                el に訳した文を入れ、言語を切り替えたときに入れ直せるよう data-i18n* に覚えておく
  *                                attr: 'text'（既定）/ 'title' / 'placeholder' / 'aria-label'
@@ -128,6 +129,11 @@
       'list.downloadTitle': {
         one: '{n} case as PNG, with the colors shown here and the image settings saved in the editor',
         other: '{n} cases as PNG, with the colors shown here and the image settings saved in the editor',
+      },
+      'list.pdf': 'Algorithm sheet (PDF)',
+      'list.pdfTitle': {
+        one: 'Save the {n} case shown here as a printable A4 PDF (image, name and algorithm)',
+        other: 'Save the {n} cases shown here as a printable A4 PDF (image, name and algorithm)',
       },
       'list.creating': 'Creating... {i}/{n}',
       'list.downloadConfirm': 'Download {n} {set} images ({size}px, transparent background) as one ZIP?',
@@ -528,6 +534,8 @@
       'list.zbllIntro': '上面の十字ができているときに、最後の層をまるごと一度に揃える手順です（OCLL 7 種類・472 ケース）。右上の丸で習得状況を記録できます。画像を押すと、その手順をエディタで開きます。',
       'list.download': 'ZIP でダウンロード',
       'list.downloadTitle': '{n} ケースを PNG でまとめて保存します（色はこのページと同じ、画像の設定はエディタで保存したもの）',
+      'list.pdf': '手順表 PDF',
+      'list.pdfTitle': '表示している {n} ケースを、印刷できる A4 の PDF（画像・ケース名・手順）で保存します',
       'list.creating': '作成中… {i}/{n}',
       'list.downloadConfirm': '{set} の {n} ケースの画像（{size}px・背景は透明）を 1 つの ZIP にまとめてダウンロードしますか？',
       'list.downloadConfirmBg': '{set} の {n} ケースの画像（{size}px・背景 {bg}）を 1 つの ZIP にまとめてダウンロードしますか？',
@@ -824,8 +832,9 @@
   let lang = initialLang();
   const listeners = [];
 
-  function t(key, params) {
-    let text = (DICT[lang] && DICT[lang][key]) || DICT.en[key] || key;
+  function t(key, params, forLang) {
+    const l = forLang || lang;
+    let text = (DICT[l] && DICT[l][key]) || DICT.en[key] || key;
     // 単数・複数（英語の「1 case / 2 cases」）
     if (typeof text === 'object') text = params && Number(params.n) === 1 ? text.one : text.other;
     return text.replace(/\{(\w+)\}/g, (m, name) => (params && params[name] != null ? String(params[name]) : m));

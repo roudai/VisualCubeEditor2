@@ -62,3 +62,17 @@ test('ほかの大きさ（1x1x1〜6x6x6）：U 面 n×n 枚と側面の上の�
   assert.equal(H.hitTest(-0.4, 0.64, 5, 4).face, 'F');
   assert.equal(H.hitTest(-0.4, 0.64, 5, 4).index, 0);
 });
+
+test('shapes：srVisualizer の Plan 表示（3x3・dist 5）が描く SVG の座標と同じ（U 面の下地・U 面は 0.85 倍・縁は 0.94 倍）', () => {
+  const r = H.shapes(5, 3);
+  const round = (pts) => pts.map((p) => p.map((v) => Math.round(v * 10000) / 10000));
+  // ブラウザで srVisualizer（library/srVisualizer.min.js）が描いた SVG の polygon の points（小数 4 桁）
+  assert.deepEqual(round(r.outline), [[-0.5222, -0.5222], [0.5222, -0.5222], [0.5222, 0.5222], [-0.5222, 0.5222]]);
+  const at = (face, index) => round(r.stickers.find((s) => s.face === face && s.index === index).points);
+  assert.deepEqual(at('U', 0), [[-0.5278, -0.5278], [-0.213, -0.5278], [-0.213, -0.213], [-0.5278, -0.213]]);
+  assert.deepEqual(at('R', 0), [[0.5544, 0.5441], [0.5544, 0.1959], [0.7184, 0.1839], [0.7184, 0.508]]);
+  assert.deepEqual(at('F', 1), [[-0.1745, 0.5544], [0.1737, 0.5544], [0.1617, 0.7184], [-0.1625, 0.7184]]);
+  assert.equal(r.stickers.length, 21);
+  // 当たり判定の多角形と同じ並び・同じ番号
+  assert.deepEqual(r.stickers.map((s) => s.face + s.index), H.polygons(5, 3).map((p) => p.face + p.index));
+});

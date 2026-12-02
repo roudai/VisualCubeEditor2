@@ -69,7 +69,7 @@
 - `tools/build-scrambles.js zbll` が、全件がそのケース（前後の AUF を除いて）になることを確かめてから `js/zbll-scrambles.js` を作る
 
 ## 画面
-- 一覧（`zbll.html`、URL は `/zbll`）：PLL・OLL・COLL の一覧と同じ（習得状況、絞り込み、練習する、ZIP `visualcube-zbll.zip`、すべて未習得に戻す）
+- 一覧（`zbll.html`、URL は `/zbll`）：PLL・OLL・COLL の一覧と同じ（習得状況、絞り込み、練習する、ZIP `visualcube-zbll.zip`、手順表 PDF `visualcube-zbll-algs.pdf`、すべて未習得に戻す）
   - 並びは「小グループ順 / OCLL ごと」（`list-filter` の `zbllOrder`。値は `'group'` / `'learn'`）。見出しは小グループ順では「T / 2GLL」、OCLL ごとでは「T-ZBLL」
     （`stage.zbll.<OCLL>`。番号は付けない）。文言は `CaseSections.orderKeys`
   - グループのボタン（小グループ順のとき）は2段：上の段で OCLL を1つ選ぶとその OCLL だけを表示し、下の段にその小グループが出る。

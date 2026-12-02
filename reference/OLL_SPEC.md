@@ -99,7 +99,7 @@ Cube Voyage「OLLを覚える順番」（https://cubevoyage.net/how-to-solve/adv
   - Prev / Next：OLL を選んでいれば番号順（57 の次は 1）。何も選んでいなければ Next は OLL 1、Prev は OLL 57
 - OLL を選ぶと Color Preset を OLL（U の色だけ残し、他は `#404040`）にする。もともと OLL 配色でなければ、その前の配色を覚えておく（PLL を選んだときに戻す）
 - ファイル名は `oll-<番号>.png`、URL は `?oll=<番号>`（優先順位は `?pll` → `?oll` → `?case` → `?alg`）
-- 一覧（`oll.html`）：並びは「番号順 / 覚える順」（`list-filter` の `ollOrder`。値は `'group'` / `'learn'`。既定は番号順）。番号順は 1〜57 を見出しなしで並べ、グループのボタン・「選択を解除」は出さない（`CaseSections.isNumbered`）。覚える順は A〜M の段階の見出しとボタン。配色は、保存した U の色だけを残した OLL 配色。ZIP は `visualcube-oll.zip`（中は `oll-<番号>.png`）
+- 一覧（`oll.html`）：並びは「番号順 / 覚える順」（`list-filter` の `ollOrder`。値は `'group'` / `'learn'`。既定は番号順）。番号順は 1〜57 を見出しなしで並べ、グループのボタン・「選択を解除」は出さない（`CaseSections.isNumbered`）。覚える順は A〜M の段階の見出しとボタン。配色は、保存した U の色だけを残した OLL 配色。ZIP は `visualcube-oll.zip`（中は `oll-<番号>.png`）。**手順表 PDF** は PLL と共通（reference/PLL_SPEC.md「手順表 PDF」。番号順は見出し無し）
 - 自分の手順：上面の向きが合えばよいので、最後の `U` は括弧が無くても AUF とみなして外す
 
 ## テスト（`test/oll-data.test.js`）

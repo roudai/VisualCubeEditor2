@@ -17,6 +17,8 @@
 //   - ZIP でダウンロード（Download ZIP）：全ケースを一覧と同じ配色で PNG にし、zip（visualcube-<pll|oll>.zip）にまとめる。
 //     押してすぐにはダウンロードせず、件数・画像の大きさ・背景を書いた確認の行を出し、「ダウンロード」で始める。
 //     画像サイズ・Cube Color・背景はエディタで保存した設定（zip-store.js で無圧縮の zip を作る）
+//   - 手順表 PDF：表示しているケース（見出し・並び・絞り込みは画面のまま）を A4 縦・1 行 4 枚の PDF にしてダウンロード
+//     （case-sheet.js・pdf-writer.js。外部ライブラリ無し）
 (function () {
   'use strict';
   const D = window.CubeDraw;
@@ -431,6 +433,7 @@
     });
     if (twoLevel) renderTwoLevelNav(visibleOf);
     $('emptyMessage').hidden = !!document.querySelector('#caseList section:not([hidden])');
+    updatePdfButton();
   }
 
   // カードは1回だけ作り、並びを変えたら見出しの下に入れ直す（画像を描き直さない）
@@ -440,9 +443,10 @@
   // 覚える順の段階の見出し（名前は i18n の stage.<set>.<記号>）
   //   OLL（番号のデータ）：記号 A〜M が順番を表すので番号は付けない（「A. 十字完成」）
   //   PLL：記号（U・T…）は順番を表さないので番号を付ける（「1. U-perm（エッジ3つ）」）
-  const sectionTitle = (s) => {
+  // forLang：その言語で作る（手順表の PDF は英語）
+  const sectionTitle = (s, forLang) => {
     if (!s.stage) return groupLabel(s.key);
-    const name = I.t(`stage.${SET}.${s.label}`);
+    const name = I.t(`stage.${SET}.${s.label}`, null, forLang);
     if (ORDER.heading === 'name') return name; // ZBLL：「T-ZBLL」
     return ORDER.heading === 'label' ? `${s.label}. ${name}` : `${s.stage}. ${name}`;
   };
@@ -604,6 +608,57 @@
       applyFilter(); // ボタンの文を（今の言語で）戻す
     }
   }
+
+  // ---- 手順表 PDF ----
+  // 画面に出ている見出し・カードのまま（状態・グループの絞り込みを反映。状態を変えてまだ隠していないカードも画面どおり入れる）。
+  // 見出しは英語（PDF 標準のフォントに日本語が無いため）。OLL の番号順（区切りが 'all' の1つだけ）は見出し無し
+  function shownSections() {
+    const flat = sections.length === 1 && sections[0].key === 'all';
+    return sections
+      .filter((s) => {
+        const section = $('group-' + s.key);
+        return section && !section.hidden;
+      })
+      .map((s) => ({ title: flat ? '' : sectionTitle(s, 'en'), cases: s.cases.filter((c) => CARDS[c.name] && !CARDS[c.name].hidden) }))
+      .filter((s) => s.cases.length);
+  }
+  const shownCount = () => shownSections().reduce((n, s) => n + s.cases.length, 0);
+
+  // 表示しているケースを A4 縦・1 行 4 枚の PDF（画像・ケース名・手順）にしてダウンロードする（case-sheet.js）。
+  // PDF の中の文字は英語だけ。色・キューブの色は一覧と同じ、背景は白
+  function downloadPdf() {
+    const list = shownSections();
+    const n = list.reduce((sum, s) => sum + s.cases.length, 0);
+    if (!n) return;
+    const settings = savedSettings();
+    const d = new Date();
+    const pad = (v) => String(v).padStart(2, '0');
+    const parts = [n === 1 ? '1 case' : `${n} cases`];
+    if (filter !== 'all') parts.push(I.t('status.' + filter, null, 'en'));
+    if (HAS_STAGES) parts.push(I.t(byStage ? ORDER.learn.key : ORDER.group.key, null, 'en'));
+    parts.push(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+    const bytes = window.CaseSheet.create(list, {
+      title: `${SET.toUpperCase()} algorithms`,
+      subtitle: parts.join(' · '),
+      colorsOf: (c) => caseColors(c, settings),
+      border: settings.border,
+      footer: 'https://visualcube.roudai.net/',
+    });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    link.download = `visualcube-${SET}-algs.pdf`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+  }
+  // 件数は絞り込みで変わるので、ボタンの説明は表示を変えるたびに直す（applyFilter から）
+  function updatePdfButton() {
+    const button = $('downloadPdf');
+    if (!button) return;
+    const n = shownCount();
+    button.disabled = !n;
+    I.set(button, 'list.pdfTitle', { n: n }, 'title');
+  }
+  $('downloadPdf').addEventListener('click', downloadPdf);
 
   render();
   // 言語を切り替えたら、その場で作る文（件数・バッジの説明など）を作り直す
