@@ -5,12 +5,20 @@
   --stats-blue: #0d6efd;
   --stats-purple: #6f42c1;
   --stats-green: #198754;
+  /* 1 回ごとの点（通しの灰色・習得済み・練習中）。背景に対して約 3:1 以上で、ao5・ao12 の線より目立たない程度。
+     習得済み・練習中はライトでは一覧ページの状態の色（css/cases.css）と同じ、ダークでは見やすい薄い色 */
+  --stats-single: var(--mx-text-550);
+  --stats-learned: #198754;
+  --stats-learning: #f0ad00;
   --stats-tip-bg: rgba(255, 255, 255, .96);
 }
 [data-bs-theme="dark"] {
   --stats-blue: #3d8bfd;
   --stats-purple: #a98eda;
   --stats-green: #3fae7c;
+  --stats-single: var(--mx-line-500);
+  --stats-learned: #8fd1b0;
+  --stats-learning: #f5cf74;
   --stats-tip-bg: rgba(43, 48, 53, .96);
 }
 
@@ -164,13 +172,13 @@
   font-variant-numeric: tabular-nums;
 }
 .stats-single {
-  fill: var(--mx-bg-400);
+  fill: var(--stats-single);
 }
 .stats-single.learned {
-  fill: #8fd1b0;
+  fill: var(--stats-learned);
 }
 .stats-single.learning {
-  fill: #f5cf74;
+  fill: var(--stats-learning);
 }
 .stats-dnf {
   stroke: #e35d6a;
@@ -373,13 +381,13 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: var(--mx-bg-400);
+  background: var(--stats-single);
 }
 .stats-legend-mark.dot.learned {
-  background: #8fd1b0;
+  background: var(--stats-learned);
 }
 .stats-legend-mark.dot.learning {
-  background: #f5cf74;
+  background: var(--stats-learning);
 }
 .stats-legend-mark.dnf::before {
   content: '×';

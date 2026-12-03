@@ -203,7 +203,10 @@
   left: 50%;
   width: 1px;
   height: .2rem;
-  background: var(--mx-bg-400);
+  background: var(--mx-text-550); /* 背景に対して約 3:1 */
+}
+[data-bs-theme="dark"] .practice-threshold-tick::before {
+  background: var(--mx-line-500);
 }
 .practice-threshold-step {
   display: inline-flex;

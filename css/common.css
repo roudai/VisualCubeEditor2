@@ -12,7 +12,7 @@
   --mx-text-700: #495057;
   --mx-text-600: #6c757d;
   --mx-text-550: #868e96;
-  --mx-text-500: #adb5bd;
+  --mx-text-500: #8f979f; /* 薄い文字。白に対して約 3:1（前の #adb5bd は約 2:1 で読みにくかった） */
   --mx-text-400: #ced4da;
   --mx-bg: #fff;
   --mx-bg-50: #fafbfc;
