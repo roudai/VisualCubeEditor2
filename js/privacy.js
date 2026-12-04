@@ -9,9 +9,11 @@
   let confirming = false;
   let busy = false;
   let clearLocal = true; // このブラウザのデータも消すか（確認のチェック。既定はオン）
+  let focusNext = null; // 描き直したあとにフォーカスを移す先（'cancel'・'delete'・'message'）。ボタンを作り直すとフォーカスが外れるため
 
-  const button = (key, className, onClick) => {
+  const button = (key, className, onClick, name) => {
     const b = document.createElement('button');
+    if (name) b.dataset.focus = name;
     b.type = 'button';
     b.className = 'btn btn-sm ' + className;
     I.set(b, key);
@@ -27,7 +29,7 @@
       delete m.dataset.i18n;
       return;
     }
-    m.className = `small mt-2 ${kind === 'error' ? 'text-danger' : 'text-success'}`;
+    m.className = `small mt-2 delete-msg-${kind || 'ok'}`; // error・ok・info（プライバシーポリシーのページの CSS）
     I.set(m, key, params);
   }
 
@@ -36,6 +38,15 @@
     const status = $('deleteStatus');
     const actions = $('deleteActions');
     actions.replaceChildren();
+    render(sync, status, actions);
+    // フォーカスを移す（確認を出したら安全なほうの「キャンセル」へ、キャンセルしたら「削除」へ、終わったら知らせの文へ）
+    if (busy || !focusNext) return;
+    const target = focusNext === 'message' ? $('deleteMessage') : actions.querySelector(`[data-focus="${focusNext}"]`);
+    focusNext = null;
+    if (target) target.focus();
+  }
+
+  function render(sync, status, actions) {
     if (!sync || !sync.known) {
       I.set(status, sync ? 'privacy.checking' : 'privacy.unavailable');
       return;
@@ -48,57 +59,84 @@
     if (!confirming) {
       I.set(status, 'privacy.signedInAs', { name: sync.name });
       actions.append(
-        button('privacy.deleteButton', 'btn-outline-secondary', () => {
-          confirming = true;
-          setMessage('');
-          renderDelete();
-        })
+        button(
+          'privacy.deleteButton',
+          'btn-outline-secondary',
+          () => {
+            confirming = true;
+            focusNext = 'cancel';
+            setMessage('');
+            renderDelete();
+          },
+          'delete'
+        )
       );
       return;
     }
     I.set(status, 'privacy.confirm');
     // このブラウザのデータも消すか。消さなければ、ログインせずに使い続けられる（もう一度ログインすると、それがアカウントに入る）
-    const label = document.createElement('label');
-    label.className = 'form-check delete-local w-100 mb-1';
+    // チェックボックスの名前は短いラベルだけにし、補足は説明として読ませる（aria-describedby）
+    const wrap = document.createElement('div');
+    wrap.className = 'form-check delete-local w-100 mb-1';
     const check = document.createElement('input');
     check.type = 'checkbox';
     check.className = 'form-check-input';
     check.id = 'deleteLocal';
+    check.setAttribute('aria-describedby', 'deleteLocalNote');
     check.checked = clearLocal;
     check.disabled = busy;
     check.addEventListener('change', () => {
       clearLocal = check.checked;
     });
-    const text = document.createElement('span');
+    const text = document.createElement('label');
     text.className = 'form-check-label';
+    text.htmlFor = 'deleteLocal';
     I.set(text, 'privacy.deleteLocal');
-    const note = document.createElement('span');
-    note.className = 'd-block small text-muted';
+    const note = document.createElement('div');
+    note.id = 'deleteLocalNote';
+    note.className = 'small text-muted';
     I.set(note, 'privacy.deleteLocalNote');
-    label.append(check, text, note);
-    actions.append(label);
+    wrap.append(check, text, note);
+    actions.append(wrap);
     actions.append(
       button('privacy.deleteConfirm', 'btn-danger', deleteNow),
-      button('privacy.cancel', 'btn-outline-secondary', () => {
-        confirming = false;
-        renderDelete();
-      })
+      button(
+        'privacy.cancel',
+        'btn-outline-secondary',
+        () => {
+          confirming = false;
+          focusNext = 'delete';
+          renderDelete();
+        },
+        'cancel'
+      )
     );
+  }
+
+  // もう一度のログイン（データを消す前）で失敗したときの文。このときは何も消えていない
+  function failureKey(code) {
+    if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return 'privacy.reauthCancelled';
+    // ポップアップを開けない（アプリの中のブラウザなど）。ログインのボタンと同じエラー（js/cloud-sync.js の IN_APP_ERRORS）
+    if ((window.CloudSync.inAppErrors || []).includes(code)) return 'privacy.reauthInApp';
+    if (code === 'auth/user-mismatch') return 'privacy.reauthMismatch';
+    if (code === 'syncing') return 'privacy.syncing'; // ログインの同期の途中（js/cloud-sync.js）
+    return 'privacy.failed';
   }
 
   async function deleteNow() {
     busy = true;
     renderDelete();
-    setMessage('privacy.deleting');
+    setMessage('privacy.deleting', 'info');
     try {
       await window.CloudSync.deleteAccount({ clearLocal: clearLocal });
       confirming = false;
       setMessage(clearLocal ? 'privacy.deletedAll' : 'privacy.deletedKeepLocal');
     } catch (e) {
       const code = (e && (e.code || e.message)) || 'unknown';
-      setMessage(code === 'auth/popup-closed-by-user' ? 'privacy.reauthCancelled' : 'privacy.failed', 'error', { code: code });
+      setMessage(e && e.dataDeleted ? 'privacy.failed' : failureKey(code), 'error', { code: code });
     } finally {
       busy = false;
+      focusNext = 'message'; // 押したボタンは消えるので、結果の文へ
       renderDelete();
     }
   }
