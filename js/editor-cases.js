@@ -264,7 +264,7 @@
       // 覚えた状態に戻す（created から。合わない値は無視して初期値のまま）
       restoreSession(s) {
         const c = s.case && SET_KEYS.includes(s.case.key) ? this.findCaseByName(s.case.key, s.case.name) : null;
-        if (c) this.selectCase(s.case.key, c); // ケース・配色・マスク（このあと覚えた値で上書きする）
+        if (c) this.selectCase(s.case.key, c, { keepScheme: true }); // ケース・マスク（このあと覚えた値で上書きする）。配色は保存した設定のまま
         SESSION_FIELDS.forEach((field) => {
           const value = s[field];
           const ok = SESSION_CHECK[field] ? SESSION_CHECK[field](value) : typeof value === 'string' || Number.isFinite(value);
@@ -303,8 +303,10 @@
         const list = this.caseData[key];
         return list.find((c) => c.name === name) || list.find((c) => c.name === String(name).replace(/ /g, '+')) || null;
       },
-      // 未選択から選んだときは case にする。選んだまま別のケースに変えたときは種類をそのままにする
-      selectCase(key, c) {
+      // 未選択から選んだときは case にする。選んだまま別のケースに変えたときは種類をそのままにする。
+      // options.keepScheme：配色を変えない（再読み込みで戻すとき。配色は設定として保存してあり、もう戻っているため。
+      // 変えると、OLL を選んだまま Custom にした・PLL を選んだまま OLL 配色にした配色が上書きされる。MegaminxImageEditor f987266）
+      selectCase(key, c, options) {
         const keepType = this.selectedCase !== null && this.algtype !== 'state';
         this.caseTab = key === 'pll' ? 'pll' : 'oll'; // 選んだケースの種類に切り替える（URL の ?pll= / ?oll= / ?coll=・前へ・次へも）
         SET_KEYS.forEach((other) => {
@@ -313,7 +315,7 @@
         this.fileName = `${key}-${c.name}.png`;
         this.cubeSize = 3;
         this.cubeView = 'plan';
-        this.applySetScheme(key);
+        if (!(options && options.keepScheme)) this.applySetScheme(key);
         this.applySetMask(key);
         if (!keepType) this.algtype = 'case';
         this.fillCaseAlg();
@@ -406,7 +408,8 @@
           this.afterMyAlgChange(() => I.t('myAlg.undone'));
         };
       },
-      saveMyAlg() {
+      saveMyAlg(e) {
+        if (e && (e.isComposing || e.keyCode === 229)) return; // 日本語入力の変換を確定する Enter では保存しない
         const sel = this.selectedCase;
         if (!sel || !CA || this.algtype !== 'case' || !this.caseEdited) return;
         const result = CA.validate(sel.key, sel.c, this.algorithm, BASE[sel.key]);

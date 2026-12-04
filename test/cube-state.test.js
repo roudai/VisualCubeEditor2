@@ -167,12 +167,23 @@ test('読めない手順はエラーにする', () => {
 });
 
 test('括弧の繰り返しの展開は 1000 手まで（入れ子で爆発させない）', () => {
-  assert.equal(M.parseAlg('(R)1000').length, 1000);
-  assert.throws(() => M.parseAlg('(R)1001'), /Too many moves/);
+  assert.equal(M.parseAlg('((R)10)99').length, 990);
+  assert.equal(M.parseAlg('((R)10)10 (R U)').length, 102);
+  assert.throws(() => M.parseAlg('((R)11)99'), /Too many moves/);
   const start = Date.now();
   assert.throws(() => M.parseAlg('((((((((R)9)9)9)9)9)9)9)9'), /Too many moves/);
-  assert.throws(() => M.parseAlg('(R U)99999999'), /Too many moves/);
+  assert.throws(() => M.parseAlg('(R U)99999999'), /Too many repetitions/);
   assert.ok(Date.now() - start < 1000);
+});
+
+test('回数は 99 まで（数字を長く並べて Infinity・NaN にしない）', () => {
+  assert.deepEqual(M.parseAlg('R99'), [{ face: 'R', turns: 3 }]);
+  assert.deepEqual(M.parseAlg("(R U)99'").length, 198);
+  assert.throws(() => M.parseAlg('R100'), /Too many repetitions: "R100"/);
+  assert.throws(() => M.parseAlg("R'100"), /Too many repetitions/);
+  assert.throws(() => M.parseAlg('(R U)100'), /Too many repetitions: "\(R U\)100"/);
+  assert.throws(() => M.parseAlg('R' + '9'.repeat(400)), /Too many repetitions/);
+  assert.throws(() => M.flatten('R' + '9'.repeat(400)), /Too many repetitions/);
 });
 
 test('canonicalAlg：全角を半角に、Rw を r に（大文字・小文字は変えない）', () => {

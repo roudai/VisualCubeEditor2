@@ -169,7 +169,7 @@
           <!-- 手順の扱い：広い画面はラジオボタン、スマホ（幅 576px 未満）はプルダウン（3 つ目だけ 2 行目に落ちて崩れるため）。
                どちらも同じ algtype（v-model）を変える。初期値は先頭の「この手順で揃う状態」
                （PLL・OLL のケースを選ぶとこれになり、ケースの画像はこの形で作るため。js/main.js） -->
-          <div class="d-none d-sm-block mb-2">
+          <div class="d-none d-sm-block mb-2" role="radiogroup" :aria-label="t('editor.typeAria')">
             <div class="form-check form-check-inline">
               <input class="form-check-input" type="radio" name="algorithmRadioOptions" id="algorithmRadio2" value="case" v-model="algtype" />
               <label class="form-check-label" for="algorithmRadio2">{{ t('editor.typeCase') }}</label>
@@ -231,7 +231,7 @@
               </div>
             </div>
           </div>
-          <div class="input-group form-inline mb-2" v-show="!showFacelets">
+          <div class="input-group form-inline mb-2" role="group" :aria-label="t('editor.buttonsAria')" v-show="!showFacelets">
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('U')">U</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('R')">R</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('F')">F</button>
@@ -241,11 +241,11 @@
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('M')">M</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('E')">E</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('S')">S</button>
-            <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('\'')">'</button>
-            <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('(')">(</button>
-            <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm(')')">)</button>
+            <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('\'')" :aria-label="t('editor.btnPrime')">'</button>
+            <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('(')" :aria-label="t('editor.btnOpen')">(</button>
+            <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm(')')" :aria-label="t('editor.btnClose')">)</button>
           </div>
-          <div class="input-group form-inline mb-2" v-show="!showFacelets">
+          <div class="input-group form-inline mb-2" role="group" :aria-label="t('editor.buttonsAria2')" v-show="!showFacelets">
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('u')">u</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('r')">r</button>
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('f')">f</button>
@@ -265,7 +265,7 @@
             <button class="btn btn-outline-secondary btn-sm" type="button" @click="addAlgorithm('z')">z</button>
           </div>
           <div class="input-group form-inline mb-1" v-show="!showFacelets">
-            <input type="text" class="form-control" :class="{ 'is-invalid': algError }" id="algorithm" v-model="algorithm" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="saveMyAlg" />
+            <input type="text" class="form-control" :class="{ 'is-invalid': algError }" id="algorithm" :aria-invalid="algError ? 'true' : null" :aria-describedby="algError ? 'myAlgMessage' : null" v-model="algorithm" autocomplete="off" autocapitalize="off" spellcheck="false" @keydown.enter="saveMyAlg" />
             <button class="btn btn-outline-secondary btn-sm" type="button" id="clearAlgorithm" @click="clearAlgorithmAndCase">{{ t('editor.clear') }}</button>
           </div>
           <!-- 選んでいるケースの手順の状態と、自分の手順の保存（ケースを選んでいるときだけ中身を出す） -->

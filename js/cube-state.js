@@ -12,6 +12,7 @@
  *   M E S = 中層（M は L と、E は D と、S は F と同じ向き）
  *   x y z = 全体の持ち替え（x は R と、y は U と、z は F と同じ向き）
  *   ( ... )  = グループ。直後に回数（例: (R U R' U')2）や ' （逆手順）を付けられる
+ *   回数は 99 まで、括弧を展開したあとの手数は 1000 手まで（超えたら SyntaxError。大きな回数でタブが固まらないように）
  *   全角アポストロフィ ’ や全角括弧（）、区切りのカンマも可
  *   大文字・小文字は区別する（R と r は別の回し方）
  *   simplifyAlg(alg) で、続けて並んだ同じ記号をまとめた手順にできる（R R' は消し、R R は R2 に。自分の手順を保存するとき）
@@ -126,6 +127,9 @@
   const SUFFIX = ['', '', '2', "'"]; // 90°単位の回数 → 記号の付け方
   // 括弧の繰り返しを展開した後の手数の上限（((R)9)9… の入れ子で展開が爆発してタブが固まるのを防ぐ）
   const MAX_MOVES = 1000;
+  // 回数の上限（数字を 309 個以上並べると Infinity になり、向きの計算が NaN になって「Rundefined」のような手順が描画に渡っていた。
+  // MegaminxImageEditor f987266）
+  const MAX_AMOUNT = 99;
 
   function normalize(alg) {
     return String(alg)
@@ -153,7 +157,9 @@
     const m = AMOUNT_RE.exec(src);
     if (m[1] && m[3]) throw new SyntaxError('Invalid move: ' + JSON.stringify(src.slice(start, pos + m[0].length)));
     const digits = m[1] || m[3];
-    return { n: digits ? parseInt(digits, 10) : 1, prime: !!m[2], end: pos + m[0].length };
+    const n = digits ? parseInt(digits, 10) : 1;
+    if (n > MAX_AMOUNT) throw new SyntaxError('Too many repetitions: ' + JSON.stringify(src.slice(start, pos + m[0].length)));
+    return { n: n, prime: !!m[2], end: pos + m[0].length };
   }
 
   /** 手順文字列を [{face, turns}] に変換する（turns は時計回り90°単位で 0..3。face は U・r・M・x など） */

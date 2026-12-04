@@ -47,6 +47,11 @@
       'editor.typeCase': 'Solve with algorithm',
       'editor.typeState': 'Set colors',
       'editor.typeAria': 'How to use the algorithm',
+      'editor.buttonsAria': 'Insert moves',
+      'editor.buttonsAria2': 'Insert wide moves, repetitions and rotations',
+      'editor.btnPrime': "Counterclockwise (')",
+      'editor.btnOpen': 'Open parenthesis',
+      'editor.btnClose': 'Close parenthesis',
       'editor.clear': 'Clear',
       'editor.colorPreset': 'Color preset',
       'editor.presetStandard': 'Standard',
@@ -111,6 +116,7 @@
       'parse.missing': 'Missing closing parenthesis',
       'parse.unmatched': 'Unmatched ")"',
       'parse.tooLong': 'Too many moves after expanding repeats (max {max})',
+      'parse.tooMany': 'Too many repetitions (up to 99): {move}',
       // 一覧ページ
       'title.pllList': 'PLL - VisualCube Editor 3.0',
       'title.ollList': 'OLL - VisualCube Editor 3.0',
@@ -462,6 +468,11 @@
       'editor.typeCase': 'この手順で揃う状態',
       'editor.typeState': '色を直接指定',
       'editor.typeAria': '手順の扱い',
+      'editor.buttonsAria': '手順の記号を入れる',
+      'editor.buttonsAria2': '2 層回し・回数・持ち替えの記号を入れる',
+      'editor.btnPrime': "反時計回り（'）",
+      'editor.btnOpen': '括弧を開く',
+      'editor.btnClose': '括弧を閉じる',
       'editor.clear': 'クリア',
       'editor.colorPreset': '配色プリセット',
       'editor.presetStandard': '標準',
@@ -523,6 +534,7 @@
       'parse.missing': '閉じ括弧 ) が足りません',
       'parse.unmatched': '対応する ( の無い ) があります',
       'parse.tooLong': '繰り返しを展開すると手数が多すぎます（{max} 手まで）',
+      'parse.tooMany': '回数が多すぎます（99 回まで）：{move}',
       'title.pllList': 'PLL - VisualCube Editor 3.0',
       'title.ollList': 'OLL - VisualCube Editor 3.0',
       'title.collList': 'COLL - VisualCube Editor 3.0',
@@ -899,6 +911,8 @@
     if (message === 'Unmatched ")"') return t('parse.unmatched');
     const long = /^Too many moves \(max (\d+)\)$/.exec(message);
     if (long) return t('parse.tooLong', { max: long[1] });
+    const many = /^Too many repetitions: (.*)$/.exec(message);
+    if (many) return t('parse.tooMany', { move: many[1] });
     return message;
   }
 
