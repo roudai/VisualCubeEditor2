@@ -242,7 +242,10 @@ async function main() {
       const localChanged = JSON.stringify(merged.data) !== JSON.stringify(local.data);
       if (localChanged) Store.replace(merged);
       const partial = JSON.stringify(merged) !== JSON.stringify(remote) ? await write(merged) : null;
-      writeLocal(SYNCED_KEY, user.uid);
+      // 書いているあいだにログアウトした・別のアカウントになった（user が null になって user.uid でエラーになったり、
+      // ログアウトのあとに 'in' を書いて次のログインを新しいログインと見なさなくなったりしないように）
+      if (user !== me) return false;
+      writeLocal(SYNCED_KEY, me.uid);
       writeLocal(SESSION_KEY, 'in');
       ready = true;
       if (partial) fail(partial);
@@ -286,31 +289,8 @@ async function main() {
     if (key !== 'account.localReplaced' && key !== 'account.signedOutCleared') return;
     toast(key);
   }
-  // 画面の下の知らせ（css/common.css の .site-toast。移植元の練習ページのバッジの知らせと同じ形）。× か 10 秒で閉じる
-  function toast(key) {
-    let box = document.getElementById('siteToast');
-    if (!box) {
-      box = el('div', 'site-toast');
-      box.id = 'siteToast';
-      box.setAttribute('role', 'status');
-      document.body.append(box);
-    }
-    const text = el('div', 'site-toast-text');
-    I.set(text, key);
-    const close = el('button', 'site-toast-close');
-    close.type = 'button';
-    close.textContent = '×';
-    I.set(close, 'account.toastClose', null, 'aria-label');
-    const hide = () => {
-      box.classList.remove('show');
-      if (box.contains(document.activeElement)) document.activeElement.blur();
-    };
-    close.addEventListener('click', hide);
-    box.replaceChildren(close, text);
-    requestAnimationFrame(() => box.classList.add('show'));
-    clearTimeout(box.hideTimer);
-    box.hideTimer = setTimeout(hide, 10000);
-  }
+  // 画面の下の知らせ（js/navbar.js の SiteToast。× か 10 秒で閉じる）
+  const toast = (key) => window.SiteToast && window.SiteToast.show(key);
 
   function fail(e) {
     errorCode = (e && (e.code || e.message)) || 'unknown';
@@ -333,6 +313,7 @@ async function main() {
     if (loginSyncing) {
       // ログインの同期の途中：終わってからもう一度押してもらう
       message = { key: 'account.signOutFailed' };
+      menuOpen = true; // メニューの項目を押すとメニューが閉じるので、開いて知らせを見せる
       render();
       return;
     }
@@ -355,13 +336,16 @@ async function main() {
     }
     setStatus('syncing');
     try {
-      // 記録を分けて書けないとき（ルールが古い）は本体だけに書けていれば続ける。
-      // オフラインだと Firestore の書き込みは返ってこないので、15 秒で書けなかったことにする
-      await withTimeout(sync());
+      // オフラインだと Firestore の書き込みは返ってこないので、15 秒で書けなかったことにする。
+      // 記録の文書に書けず、本体に最新 2000 件だけを入れた以前の形で書いた（エラーを返した）ときも止める。
+      // 本体が以前の形になると記録の文書を読まなくなるので、ここでブラウザのデータを消すとそれより前の記録を失うため
+      const partial = await withTimeout(sync());
+      if (partial) throw partial;
     } catch (e) {
       signingOut = false;
       fail(e);
       message = { key: 'account.signOutFailed' };
+      menuOpen = true; // メニューの項目を押すとメニューが閉じるので、開いて知らせを見せる
       render();
       return;
     }
@@ -751,6 +735,8 @@ async function main() {
     ready = false; // 削除中・削除後にクラウドへ書き戻さない
     clearTimeout(timer);
     timer = null;
+    // すでに走っている同期（書く前に読んで書く）が終わるのを待つ。待たずに消すと、そのあとに同期が書いて文書がよみがえる
+    await queue;
     // 同じアカウントで使っているアプリ（Megaminx Image Editor など）の保存先（users/{uid}/apps の下）をすべて消す
     const docs = await dbSdk.getDocs(dbSdk.collection(db, 'users', current.uid, 'apps'));
     await Promise.all(docs.docs.map((d) => dbSdk.deleteDoc(d.ref)));

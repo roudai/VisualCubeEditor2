@@ -407,3 +407,39 @@ test('firestore.rules は決めた種類のほかの記録の文書を許さな�
     assert.equal(pattern.test('visualcube-editor-log-' + name), false, name);
   }
 });
+
+test('set / replace：書けなかったとき（容量の超過）は時刻も store-change も変えず、store-error を出す', () => {
+  const events = [];
+  global.window = { dispatchEvent: (e) => events.push(e.type) };
+  global.CustomEvent = class {
+    constructor(type, init) {
+      this.type = type;
+      this.detail = init && init.detail;
+    }
+  };
+  try {
+    withStorage({ 'visualcube-editor:updated': JSON.stringify({ practice: 5, settings: 7 }) }, (ls) => {
+      const setItem = ls.setItem;
+      // practice だけ書けない（大きな値で容量を超えた）
+      ls.setItem = (k, v) => {
+        if (k === 'visualcube-editor:practice') throw new Error('QuotaExceededError');
+        setItem(k, v);
+      };
+      Store.set('practice', { log: [] });
+      assert.equal(Store.get('practice'), null); // 中身は前のまま
+      assert.equal(JSON.parse(ls.getItem('visualcube-editor:updated')).practice, 5); // 時刻も前のまま
+      assert.deepEqual(events, ['store-error']);
+      // ほかの名前はふつうに書ける
+      Store.set('settings', { preset: 'oll' });
+      assert.deepEqual(events, ['store-error', 'store-change']);
+      // replace：書けなかった名前は前の時刻のまま、書けた名前は snapshot の時刻
+      Store.replace({ data: { practice: { log: [] }, settings: { preset: 'standard' } }, updated: { practice: 100, settings: 100 } });
+      assert.deepEqual(JSON.parse(ls.getItem('visualcube-editor:updated')), { practice: 5, settings: 100 });
+      assert.deepEqual(Store.get('settings'), { preset: 'standard' });
+      assert.equal(events.filter((t) => t === 'store-error').length, 2);
+    });
+  } finally {
+    delete global.window;
+    delete global.CustomEvent;
+  }
+});

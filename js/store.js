@@ -4,6 +4,9 @@
  *
  *   Store.get(name)              値を読む（JSON として読めなければ文字列のまま。無ければ null）
  *   Store.set(name, value)       値を書く（前と同じなら何もしない）。更新時刻を記録し、window に 'store-change' を通知する。
+ *                                  書けなかったとき（容量の超過など）は時刻も通知も変えず、window に 'store-error' を出す
+ *                                  （中身は古いまま時刻だけ新しくなり、端末の間で合わせるときに別の端末の新しい変更より優先されないように。
+ *                                  知らせは navbar.js の SiteToast）
  *                                  practice では、消した記録の印（practice.removed・practice.cleared）を前の値との違いから付ける（withTombstones）
  *                                  progress・custom-algs では、値が変わったケースに変えた時刻（_at）を付ける（withCaseStamps）
  *   Store.withTombstones(prev, next)
@@ -75,12 +78,20 @@
       return null;
     }
   }
+  // 書けたら true。書けなくても（容量の超過・プライベートモードなど）例外は出さず false
   function writeRaw(key, raw) {
     try {
       if (raw === null) storage().removeItem(key);
       else storage().setItem(key, raw);
+      return true;
     } catch (e) {
-      // 保存できなくても動作は続ける
+      return false; // 保存できなくても動作は続ける
+    }
+  }
+  // 書けなかったことをページに知らせる（ブラウザだけ）
+  function reportWriteError(name) {
+    if (typeof window !== 'undefined' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('store-error', { detail: { name: name } }));
     }
   }
   const encode = (value) => (typeof value === 'string' ? value : JSON.stringify(value));
@@ -104,7 +115,10 @@
     if (PER_CASE.includes(name) && isObject(value)) value = withCaseStamps(get(name), value, Date.now());
     const raw = value === null || value === undefined ? null : encode(value);
     if (readRaw(PREFIX + name) === raw) return; // 変わっていなければ時刻も通知も変えない
-    writeRaw(PREFIX + name, raw);
+    if (!writeRaw(PREFIX + name, raw)) {
+      reportWriteError(name);
+      return;
+    }
     const updated = readUpdated();
     updated[name] = Date.now();
     writeRaw(UPDATED, JSON.stringify(updated));
@@ -126,10 +140,16 @@
   }
 
   function replace(snap) {
+    const before = readUpdated();
     const updated = {};
     NAMES.forEach((name) => {
       const has = snap && snap.data && Object.prototype.hasOwnProperty.call(snap.data, name);
-      writeRaw(PREFIX + name, has ? encode(snap.data[name]) : null);
+      if (!writeRaw(PREFIX + name, has ? encode(snap.data[name]) : null)) {
+        // 書けなかった名前は中身も時刻も前のまま
+        reportWriteError(name);
+        if (typeof before[name] === 'number') updated[name] = before[name];
+        return;
+      }
       if (has) updated[name] = (snap.updated && snap.updated[name]) || 0;
     });
     writeRaw(UPDATED, JSON.stringify(updated));

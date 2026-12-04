@@ -52,6 +52,48 @@
 
 (function () {
   'use strict';
+  // 画面の下の知らせ（window.SiteToast.show(key)。css/common.css の .site-toast）。× か 10 秒で閉じる。
+  // ログインの知らせ（cloud-sync.js）と、ブラウザに保存できなかったときの知らせ（下）で使う（MegaminxImageEditor c9f3c61）
+  function showToast(key) {
+    const I = window.I18N;
+    if (!I) return;
+    let box = document.getElementById('siteToast');
+    if (!box) {
+      box = document.createElement('div');
+      box.className = 'site-toast';
+      box.id = 'siteToast';
+      box.setAttribute('role', 'status');
+      document.body.append(box);
+    }
+    const text = document.createElement('div');
+    text.className = 'site-toast-text';
+    I.set(text, key);
+    const close = document.createElement('button');
+    close.className = 'site-toast-close';
+    close.type = 'button';
+    close.textContent = '×';
+    I.set(close, 'account.toastClose', null, 'aria-label');
+    const hide = () => {
+      box.classList.remove('show');
+      if (box.contains(document.activeElement)) document.activeElement.blur();
+    };
+    close.addEventListener('click', hide);
+    box.replaceChildren(close, text);
+    requestAnimationFrame(() => box.classList.add('show'));
+    clearTimeout(box.hideTimer);
+    box.hideTimer = setTimeout(hide, 10000);
+  }
+  window.SiteToast = { show: showToast };
+
+  // ブラウザに保存できなかった（容量がいっぱいなど。store.js の store-error）：ページを開いているあいだに 1 回だけ知らせる。
+  // 知らせないと、画面では保存できたように見えて、読み直すとその変更（練習の記録など）が消えている
+  let storeErrorShown = false;
+  window.addEventListener('store-error', () => {
+    if (storeErrorShown) return;
+    storeErrorShown = true;
+    showToast('store.writeFailed');
+  });
+
   // 画面の明るさの切り替え（js/theme.js。MegaminxImageEditor ab7e86f）：言語の切り替えの隣に、同じ形（.lang-switch）でボタンを 1 つ。
   // 押すと今と反対のテーマにする（それが端末の設定と同じなら、端末の設定に合わせる状態に戻る）。
   // アイコンは押したあとのテーマ（ライトのときは月、ダークのときは太陽）。説明（title）に、今は端末の設定に合わせているか・固定かを出す
