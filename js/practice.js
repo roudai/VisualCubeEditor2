@@ -962,12 +962,24 @@
   let holdTimer = null;
   let ignoreRelease = false;
 
+  let holdPointer = null; // 長押しを始めた指（pointerId）。ほかの指を離してもスタートしないように（MegaminxImageEditor ccaa6a9）
   function clearHold() {
     clearTimeout(holdTimer);
     holding = false;
     ready = false;
+    holdPointer = null;
     timerEl.classList.remove('holding', 'ready');
   }
+  // 押したまま別のタブ・ウィンドウに移ると離したこと（keyup・pointerup）が届かないので、長押しの状態を消す
+  // （残ると緑の「準備完了」のままになり、戻って 1 回押しただけで長押しなしにスタートする）
+  function abandonHold() {
+    ignoreRelease = false;
+    if (holding) clearHold();
+  }
+  window.addEventListener('blur', abandonHold);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') abandonHold();
+  });
 
   function fullDown() {
     if (!current) return;
@@ -1284,6 +1296,8 @@
     head.append(el('span', 'practice-result-time', showTime(rec)));
     // ペナルティの切り替え（OK / +2 / DNF）。あとから変えられる
     const seg = el('div', 'practice-segment');
+    seg.setAttribute('role', 'group'); // ほかの切り替え（segment）と同じく、まとまりと選んでいるものを読み上げで伝える
+    I.set(seg, 'practice.penalty', null, 'aria-label');
     [
       ['', 'practice.penaltyOk'],
       ['+2', null],
@@ -1294,6 +1308,7 @@
       if (key) I.set(b, key);
       else b.textContent = value;
       b.classList.toggle('active', rec.penalty === value);
+      b.setAttribute('aria-pressed', String(rec.penalty === value));
       b.addEventListener('click', () => {
         const updated = updateFull(rec, { penalty: value });
         if (updated) showFullResult(updated);
@@ -1636,14 +1651,22 @@
     } catch (err) {
       // 取れなくても動作は続ける
     }
-    if (isFull()) fullDown();
-    else press();
+    if (isFull()) {
+      if (holding && holdPointer !== null && holdPointer !== e.pointerId) return; // 長押し中に別の指で触れた
+      fullDown();
+      if (holding && holdPointer === null) holdPointer = e.pointerId;
+    } else press();
   });
-  stageEl.addEventListener('pointerup', () => {
-    if (isFull()) fullUp();
+  // 長押しを始めた指を離したときだけスタートする（2 本目の指を離しただけで始めないように）。
+  // インスペクションを始めた押し下げ（ignoreRelease）の指を離したときは、fullUp がそれを消す
+  const ownPointer = (e) => holdPointer === null || holdPointer === e.pointerId;
+  stageEl.addEventListener('pointerup', (e) => {
+    if (isFull() && ownPointer(e)) fullUp();
   });
-  stageEl.addEventListener('pointercancel', () => {
-    if (isFull()) clearHold();
+  stageEl.addEventListener('pointercancel', (e) => {
+    if (!isFull() || !ownPointer(e)) return;
+    ignoreRelease = false; // インスペクションを始めた押し下げが中断されたとき、次の長押しを離してもスタートしない、にならないように
+    clearHold();
   });
   timerEl.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') e.preventDefault(); // ボタンの Enter で押した扱いにしない
