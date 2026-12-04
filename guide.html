@@ -40,9 +40,11 @@
       gtag('config', 'G-2LP5F7RVYQ')
     </script>
     <style>
+      /* 章の見出し：本文と見分けがつくよう大きく、前を広く空ける */
       .policy h2 {
-        font-size: 1.05rem;
-        margin-top: 1.75rem;
+        font-size: 1.3rem;
+        margin-top: 2.5rem;
+        margin-bottom: 0.75rem;
       }
       .policy p,
       .policy li {
@@ -53,15 +55,10 @@
       .guide-tip {
         margin-top: 1.5rem;
         padding: 1rem 1.25rem;
-        border: 1px solid #b6d4fe;
-        border-left: 4px solid #0d6efd;
+        border: 1px solid var(--mx-info-line);
+        border-left: 4px solid var(--mx-primary-text);
         border-radius: 0.5rem;
-        background: #f1f7ff;
-      }
-      [data-bs-theme="dark"] .guide-tip {
-        border-color: #1c4a8a;
-        border-left-color: #3d8bfd;
-        background: #0b2244;
+        background: var(--mx-info-bg); /* 色はライト・ダークとも共通の変数 */
       }
       .policy .guide-tip h2 {
         margin-top: 0;
@@ -117,20 +114,20 @@
           </ul>
 
           <section class="guide-tip">
-            <h2>💡 LL を覚えるおすすめの流れ</h2>
+            <h2><span aria-hidden="true">💡</span> LL を覚えるおすすめの流れ</h2>
             <ol>
               <li><a href="/pll">PLL</a>（または <a href="/oll">OLL</a>）の一覧を「覚える順」にして、これから覚えたいグループを選びます。</li>
               <li>「練習する」を押すと練習のページが開き、選んだグループの<strong>未習得</strong>のケースから出題されます。</li>
               <li>「習得の目安」（練習のページの設定。最初は PLL 3 秒・OLL 2 秒）以内に解けたケースは<strong>習得済み</strong>、超えたケースは<strong>練習中</strong>になります。</li>
               <li>未習得を一通り解き終えると、対象が自動で<strong>練習中</strong>（目安に届かなかったケース）→ <strong>習得済み</strong>（覚えたケースの復習）と進みます。設定の出題が「苦手優先」なら、時間がかかる・解けなかったケースほど多く出ます。</li>
-              <li>グループのケースがすべて<strong>習得済み</strong>になると「次のグループへ」のボタンが出るので、押して次のグループを同じように練習します。</li>
+              <li>グループのケースがすべて<strong>習得済み</strong>になると「次のグループ（…）へ」のボタンが出るので、押して次のグループを同じように練習します。</li>
               <li>練習のページで <strong>LL</strong> を選ぶと、習得済みの OLL と PLL を組み合わせて、OLL から完成までを通して練習することもできます。</li>
             </ol>
           </section>
 
           <h2>エディタ</h2>
           <ul>
-            <li>「手順」に回転記号を入れると、画像に反映されます。下のボタンでも入れられます。</li>
+            <li>「手順」に回転記号を入れると、画像に反映されます。入力欄の上のボタンでも入れられます。</li>
             <li>手順の扱いは「この手順で揃う状態」（最初はこれ）「手順を回した状態」「色を直接指定」から選べます。</li>
             <li>「色を直接指定」では、下のプルダウンで色を選べます。Plan 表示では、上の画像のステッカーを押しても選べます。</li>
             <li>パズルの種類（1x1x1〜17x17x17）・表示・矢印・透明度なども変えられます。</li>
@@ -154,9 +151,10 @@
             <li>習得状況やグループで絞り込めます。PLL・OLL は「覚える順」、ZBLL は「OCLL ごと」でも並べられます。</li>
             <li>PLL は、逆手順のケースがケース名の右に「⇄ Ub」のように出ます。</li>
             <li>「練習する」で、表示しているケースを練習できます。</li>
-            <li>「ZIP でダウンロード」で、すべてのケースの画像をまとめて保存できます（パソコンのみ）。</li>
-            <li>「手順表 PDF」で、表示しているケースの画像・ケース名・手順（自分の手順を含む）を、印刷できる A4 の PDF で保存できます。状態やグループで絞り込めば、練習中のケースだけの表なども作れます（PDF の中は英語。パソコンのみ）。</li>
+            <li>「ZIP でダウンロード」で、すべてのケースの画像をまとめて保存できます。習得状況やグループの絞り込みは関係しません（パソコンのみ）。</li>
+            <li>「手順表 PDF」で、表示しているケースの画像・ケース名・手順（自分の手順を含む）を、印刷できる A4 の PDF で保存できます。習得状況やグループで絞り込めば、練習中のケースだけの表なども作れます（PDF の中は英語。パソコンのみ）。</li>
             <li>「すべて未習得に戻す」で、習得状況をまとめて消せます。</li>
+            <li>エディタで決めた配色・背景・画像サイズは保存され、一覧や練習、手順表 PDF、ZIP の画像にも使われます。</li>
           </ul>
 
           <h2>練習</h2>
@@ -165,27 +163,28 @@
             <li>スクランブルの通りに回してから、スペースキー（スマホはタイマーをタップ）でスタートし、もう一度押して止めます。</li>
             <li>「習得の目安」以内に解けたケースは習得済み、超えたケースは練習中になります。</li>
             <li>「出題」を「苦手優先」にすると、遅いケースや解けなかったケースが出やすくなります。</li>
-            <li>「ヒント」で手順の最初の 3 手を見られます。ヒントを見た回は練習中になります。</li>
-            <li>解けなかったときは「解けなかった」、回し間違えたときは「中止」でやり直せます。スタート前なら「スキップ」で次のケースに進めます。</li>
-            <li>止めたあと、その回の判定を「習得済み・練習中・解けなかった」から選び直せます。揃っていなかったときは「解けなかった」、まだ自信が無いときは「練習中」にします。記録を残したくないときは「記録を取り消す」を押します。</li>
+            <li>「ヒント」でケース名と手順の最初の 3 手を見られます（PLL・OLL・COLL・ZBLL）。ヒントを見た回は練習中になります。</li>
+            <li>計測中に解けなかったときは「解けなかった」、回し間違えたときは「中止」でやり直せます。スタート前なら「スキップ」で次のケースに進めます（ソルブでは「中止」だけ）。</li>
+            <li>PLL・OLL・COLL・ZBLL では、止めたあと、その回の判定を選び直せます。揃っていなかったときは「解けなかった」、まだ自信が無いときは「練習中」にします（「習得済み」を選べるのは、目安以内に解けてヒントを見ていない回だけです）。記録を残したくないときは「記録を取り消す」を押します。ソルブは、止めたあとに OK・+2・DNF を選び直せます。ソルブと LL の記録は「削除」で消せます。</li>
             <li>タイマーの右上のボタンで、スクランブルとタイマーだけの画面（全画面）にできます。計測中はタイマーだけになります。× で元に戻ります。</li>
             <li>「最近の記録」のケースを押すと、そのケースの画像・手順・最近のタイムを見られます（PLL・OLL・COLL・ZBLL）。</li>
             <li>LL は、OLL から完成まで（OLL と PLL）を通して解きます。OLL・PLL それぞれ、習得済みのものだけか、すべてから出すかを選べます（出てくる PLL は、登録した OLL の手順で解いたときのものです）。結果には OLL・PLL とスクランブルが出ます。習得状況は変わりません。</li>
-            <li>ソルブは WCA と同じ形のスクランブルで計ります。スペースを長押しして、数字が緑になったら離すとスタートします。インスペクション（15 秒）も選べます。</li>
+            <li>ソルブは WCA と同じ形のスクランブルで計ります。最初はインスペクション（15 秒）がオンで、スペース（スマホはタップ）でインスペクションを始め、長押しして数字が緑になったら離すとスタートします。15 秒を超えてから始めると +2、17 秒を超えると DNF です。インスペクションはオフにもでき、そのときは長押しからすぐ始めます。</li>
+            <li>ソルブと LL では、最近の記録の上に ao5・ao12・ao100 と平均・ベストが出ます。</li>
           </ul>
 
           <h2>記録</h2>
           <ul>
             <li>上のボタンで PLL・OLL・COLL・ZBLL・LL・ソルブを、その下のボタンで期間を選びます。</li>
-            <li>グラフは 1 回ごとのタイムです。横にドラッグするか、下の帯を動かすと前の記録を見られます。「分布」に切り替えると、タイムの分かれ方を見られます。</li>
-            <li>「ケースごと」の表で、ケースごとの回数・ベスト・平均を見られます。ケースを押すと、そのケースを練習できます。</li>
+            <li>グラフは 1 回ごとのタイムです。記録が多いときは、横にドラッグするか、下の帯を動かすと前の記録を見られます。「分布」に切り替えると、タイムの分かれ方を見られます。</li>
+            <li>PLL・OLL・COLL・ZBLL の「ケースごと」の表で、ケースごとの回数・ベスト・平均を見られます。ケースを押すと、そのケースを練習できます。</li>
             <li>「記録の一覧」で記録を削除できます。削除したあと「元に戻す」で取り消せます。</li>
           </ul>
 
           <h2>保存とログイン</h2>
           <ul>
             <li>ログインしなくても、データはこのブラウザに保存されます。</li>
-            <li>右上の「ログイン」から Google・Facebook・GitHub でログインすると、アカウントに保存され、ほかの端末でも使えます。アカウントは Megaminx Image Editor と共通です。</li>
+            <li>右上の「ログイン」（狭い画面では人のアイコン）から Google・Facebook・GitHub でログインすると、アカウントに保存され、ほかの端末でも使えます。アカウントは Megaminx Image Editor と共通です。</li>
             <li>X などのアプリの中のブラウザではログインできないことがあります。そのときは Chrome や Safari で開いてください。</li>
             <li>アカウントにデータがあるときにログインすると、このブラウザの内容はアカウントのデータに置き換わります。</li>
             <li>ログアウトすると、このブラウザのデータを消します（アカウントには残ります）。共用の端末では、使い終わったらログアウトしてください。</li>
@@ -208,20 +207,20 @@
           </ul>
 
           <section class="guide-tip">
-            <h2>💡 Recommended steps for learning LL</h2>
+            <h2><span aria-hidden="true">💡</span> Recommended steps for learning LL</h2>
             <ol>
               <li>Open the <a href="/pll">PLL</a> (or <a href="/oll">OLL</a>) list, switch to "By learning order", and pick the stage (group) you want to learn next.</li>
               <li>Click "Practice". The practice page opens and starts with the <strong>To learn</strong> cases in the stage you picked.</li>
               <li>Cases you solve within the "Learned within" time (a setting on the practice page; 3 s for PLL and 2 s for OLL at first) become <strong>Learned</strong>; slower ones become <strong>Learning</strong>.</li>
-              <li>Once you have gone through every To learn case, practice moves on automatically to <strong>Learning</strong> (the cases you missed) and then <strong>Learned</strong> (a review of the ones you know). With the Case order setting on "Weak cases first", slower or unsolved cases come up more often.</li>
-              <li>When every case in the stage is <strong>Learned</strong>, a "Next stage" button appears. Click it to practice the next stage the same way.</li>
+              <li>Once you have gone through every To learn case, practice moves on automatically to <strong>Learning</strong> (the cases slower than the target) and then <strong>Learned</strong> (a review of the ones you know). With the Case order setting on "Weak cases first", slower or unsolved cases come up more often.</li>
+              <li>When every case in the stage is <strong>Learned</strong>, a "Next stage (...)" button appears. Click it to practice the next stage the same way.</li>
               <li>You can also choose <strong>LL</strong> on the practice page: it combines your learned OLL and PLL cases, so you go from OLL all the way to a solved cube.</li>
             </ol>
           </section>
 
           <h2>Editor</h2>
           <ul>
-            <li>Type moves into the Algorithm box and the image updates. You can also use the buttons below it.</li>
+            <li>Type moves into the Algorithm box and the image updates. You can also use the buttons above it.</li>
             <li>Choose how the algorithm is used: "Solve with algorithm" (the default), "Apply algorithm", or "Set colors".</li>
             <li>In "Set colors", pick each sticker's color from the menus below. In Plan view, you can also click a sticker on the image above.</li>
             <li>You can also change the puzzle size (1x1x1 to 17x17x17), the view, arrows, opacity and more.</li>
@@ -245,9 +244,10 @@
             <li>Filter by progress or group. PLL and OLL can also be sorted "By learning order", and ZBLL "By OCLL".</li>
             <li>For PLL, the inverse case is shown to the right of the case name, like "⇄ Ub".</li>
             <li>"Practice" starts a practice session with the cases shown.</li>
-            <li>"Download ZIP" saves images of all cases (computers only).</li>
-            <li>"Algorithm sheet (PDF)" saves the cases shown (image, name and algorithm, including your own algorithms) as a printable A4 PDF. Filter by status or group to make, for example, a sheet of only the cases you are learning (computers only).</li>
+            <li>"Download ZIP" saves the images of all cases at once. Progress and group filters are not applied (computers only).</li>
+            <li>"Algorithm sheet (PDF)" saves the cases shown (image, name and algorithm, including your own algorithms) as a printable A4 PDF. Filter by progress or group to make, for example, a sheet of only the cases you are learning (computers only).</li>
             <li>"Reset all progress" clears your progress at once.</li>
+            <li>The colors, background and image size you set in the Editor are saved and also used for the images in the lists, Practice, the PDF sheet and the ZIP.</li>
           </ul>
 
           <h2>Practice</h2>
@@ -256,27 +256,28 @@
             <li>Apply the scramble, press Space (on phones, tap the timer) to start, and press again to stop.</li>
             <li>Cases solved within the "Learned within" time become Learned; slower ones become Learning.</li>
             <li>With "Case order" set to "Weak cases first", slow and failed cases come up more often.</li>
-            <li>"Hint" shows the first 3 moves. A solve where you used the hint counts as Learning.</li>
-            <li>If you can't solve it, press "Couldn't solve"; if you made a mistake, press "Cancel" to try again. Before starting, "Skip" moves on to the next case.</li>
-            <li>After stopping, you can change the result of that solve to Learned, Learning or Not solved. Choose "Not solved" if the case wasn't actually solved, or "Learning" if you are not confident yet. Press "Discard" to discard the result.</li>
+            <li>"Hint" shows the case name and the first 3 moves (PLL / OLL / COLL / ZBLL). A solve where you used the hint counts as Learning.</li>
+            <li>While timing, press "Couldn't solve" if you can't solve it, or "Cancel" to try again after a mistake. Before starting, "Skip" moves on to the next case (full solves have only "Cancel").</li>
+            <li>For PLL, OLL, COLL and ZBLL, after stopping you can change the result of that solve. Choose "Not solved" if the case wasn't actually solved, or "Learning" if you are not confident yet ("Learned" is only offered when you solved it within the target time without the hint). Press "Discard" to discard the result. For full solves you can switch between OK, +2 and DNF after stopping. Full solve and LL results can be removed with "Delete".</li>
             <li>The button at the top right of the timer switches to a full-screen view with only the scramble and the timer. While timing, only the timer is shown. Press × to go back.</li>
             <li>Click a case in "Recent results" to see its image, algorithm and recent times (PLL / OLL / COLL / ZBLL).</li>
             <li>LL goes from OLL all the way to solved (OLL, then PLL). For OLL and PLL, choose whether to get only learned cases or all cases (the PLL is the one you get after your OLL algorithm). The result shows the OLL, the PLL, and the scramble. Your progress doesn't change.</li>
-            <li>Full solves use WCA-style scrambles. Hold Space until the time turns green, then release to start. Inspection (15 seconds) is optional.</li>
+            <li>Full solves use WCA-style scrambles. Inspection (15 seconds) is on at first: press Space (on phones, tap) to start inspection, then hold until the time turns green and release to start. Starting after 15 seconds adds +2, and after 17 seconds it is a DNF. You can turn inspection off; then you start by holding right away.</li>
+            <li>For full solves and LL, ao5, ao12, ao100, the mean and your bests are shown above the recent results.</li>
           </ul>
 
           <h2>Stats</h2>
           <ul>
             <li>Use the buttons at the top to choose PLL, OLL, COLL, ZBLL, LL, or Full solve, and the buttons below them to choose the period.</li>
-            <li>The chart shows each solve. Drag it sideways or move the bar below to see earlier solves. Switch to "Distribution" to see how your times are spread.</li>
-            <li>The "By case" table shows count, best, and average for each case. Click a case to practice it.</li>
+            <li>The chart shows each solve. When you have many solves, drag it sideways or move the bar below to see earlier ones. Switch to "Distribution" to see how your times are spread.</li>
+            <li>The "By case" table (PLL / OLL / COLL / ZBLL) shows count, best, and average for each case. Click a case to practice it.</li>
             <li>Delete solves from the "Solves" list. "Undo" brings them back.</li>
           </ul>
 
           <h2>Saving and signing in</h2>
           <ul>
             <li>Without signing in, your data is saved in this browser.</li>
-            <li>Sign in with Google, Facebook, or GitHub from "Sign in" at the top right to save to your account and use it on other devices. The account is shared with Megaminx Image Editor.</li>
+            <li>Sign in with Google, Facebook, or GitHub from "Sign in" (the person icon on smaller screens) at the top right to save to your account and use it on other devices. The account is shared with Megaminx Image Editor.</li>
             <li>Signing in may not work in the browser inside apps such as X. If so, open the site in Chrome or Safari.</li>
             <li>If your account already has data, signing in replaces what is in this browser with your account's data.</li>
             <li>Signing out clears the data in this browser (it stays in your account). On a shared device, please sign out when you are done.</li>
