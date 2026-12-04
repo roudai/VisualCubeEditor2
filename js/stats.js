@@ -880,6 +880,7 @@
         const image = el('div', 'case-image');
         const colors = P.caseColors(r.c, display.scheme, view.set);
         D.draw(image, colors.ucolor, colors.scolor, { size: 40, border: display.border });
+        image.setAttribute('aria-hidden', 'true'); // 隣にケース名があるので、画像は読み上げない
         imgTd.append(image);
         const nameTd = el('td');
         const link = el('a', 'stats-case');

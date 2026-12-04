@@ -67,6 +67,8 @@
           </div>
         </div>
       </nav>
+      <!-- 本文（読み上げで「本文へ移動」できるように。MegaminxImageEditor d993595） -->
+      <main>
 
 
       <div class="page-head stats-head mt-3 mb-3">
@@ -75,7 +77,7 @@
              リンクには今の種類（?set=）を js/{practice,stats}.js が入れる -->
         <div class="page-switch">
           <a href="/practice" id="pageSwitchLink" class="h4 m-0 page-switch-link" data-i18n="practice.heading">Practice</a>
-          <h1 class="h4 m-0" data-i18n="stats.heading" aria-current="page">Stats</h1>
+          <h1 class="h4 m-0" data-i18n="stats.heading">Stats</h1>
         </div>
         <!-- 種類：PLL / OLL / COLL / ZBLL / LL / ソルブ（js/stats.js が作る。練習ページの種類と同じ場所）。期間は下の行 -->
         <div id="statsControls" class="stats-controls"></div>
@@ -120,6 +122,7 @@
           </table>
         </div>
       </section>
+      </main>
     </div>
     <script src="js/store.js"></script>
     <script src="js/i18n.js"></script>

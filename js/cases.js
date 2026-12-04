@@ -93,6 +93,7 @@
     const image = el('div', 'case-image mx-auto mt-2');
     const colors = caseColors(c, settings);
     D.draw(image, colors.ucolor, colors.scolor, { size: IMAGE_SIZE, border: settings.border });
+    image.setAttribute('aria-hidden', 'true'); // 隣にケース名があるので、画像は読み上げない
 
     const body = el('div', 'card-body p-2 text-center');
     // 名前の行：ケース名をカードの左右の真ん中に置き、カスタムの札は左、逆手順は右に寄せる（3 列のグリッド。css/cases.css）

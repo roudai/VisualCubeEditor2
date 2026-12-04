@@ -67,6 +67,8 @@
           </div>
         </div>
       </nav>
+      <!-- 本文（読み上げで「本文へ移動」できるように。MegaminxImageEditor d993595） -->
+      <main>
 
 
       <div class="page-head mt-3 mb-3">
@@ -74,7 +76,7 @@
              ナビバーのリンクが並ぶ広い画面（768px 以上）ではリンクを隠し、今のページの見出しだけにする。
              リンクには今の種類（?set=）を js/{practice,stats}.js が入れる -->
         <div class="page-switch">
-          <h1 class="h4 m-0" data-i18n="practice.heading" aria-current="page">Practice</h1>
+          <h1 class="h4 m-0" data-i18n="practice.heading">Practice</h1>
           <a href="/stats" id="pageSwitchLink" class="h4 m-0 page-switch-link" data-i18n="stats.heading">Stats</a>
         </div>
         <!-- 種類（PLL / OLL / COLL / ZBLL / LL / ソルブ）。js/practice.js が作る -->
@@ -129,6 +131,7 @@
         <!-- 最近の記録のチップを押したときのケース（js/practice.js の showHistoryDetail） -->
         <div id="practiceHistoryDetail" class="practice-history-detail" hidden></div>
       </section>
+      </main>
     </div>
     <script src="js/store.js"></script>
     <script src="js/i18n.js"></script>

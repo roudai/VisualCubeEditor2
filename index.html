@@ -57,6 +57,13 @@
         min-height: 1.5em;
         line-height: 1.5;
       }
+      /* 手順の欄の下の文（エラー・保存）：ダークモードでも読める共通の変数の色（Bootstrap の text-danger・text-success はダークでも暗いまま。MegaminxImageEditor d993595） */
+      .my-alg-error {
+        color: var(--mx-danger-text);
+      }
+      .my-alg-ok {
+        color: var(--mx-success-text);
+      }
       .my-alg-undo {
         border: 0;
         font-size: inherit;
@@ -93,13 +100,16 @@
           </div>
         </div>
       </nav>
+      <!-- 本文（読み上げで「本文へ移動」できるように。MegaminxImageEditor d993595） -->
+      <main>
+        <h1 class="visually-hidden">VisualCube Editor 3.0</h1>
       <div class="d-flex justify-content-end text-muted small">presented by&nbsp;<a href="https://roudai.net" style="text-decoration: none">roudai.net</a></div>
 
       <div id="app" v-cloak>
         <!-- 画像：下にスクロールしても画面の上に残す。表示は画面の高さの 35% まで（css/common.css の .editor-preview。描く大きさ・PNG は画像サイズのまま） -->
         <div id="editorPreview" class="editor-preview text-center sticky-top border-bottom mb-2" v-bind:style="{ height: 'calc(min(' + imageHeight + 'px, 35vh) + 30px)' }">
           <!-- 色を直接指定・Plan 表示のときは、画像のステッカーを押して色を選べる（js/state-picker.js） -->
-          <div id="visualcube" :class="{ pickable: canPickSticker }" @click="onPreviewClick"></div>
+          <div id="visualcube" role="img" :aria-label="t('editor.previewAria')" :class="{ pickable: canPickSticker }" @click="onPreviewClick"></div>
           {{ algorithm }}
         </div>
         <!-- 画像のステッカーを押したときに出す色のパレット（js/state-picker.js） -->
@@ -145,7 +155,7 @@
             <!-- Megaminx Image Editor と同じ数値の入力欄。確定（Enter・欄を離れる・↑↓）で反映する（js/main.js の onImageSizeChange）。「リセット」で 128 に戻す -->
             <div class="input-group">
               <input type="number" class="form-control" id="imageSize" :min="imageMin" :max="imageMax" step="1" :value="imageSize" @change="onImageSizeChange" />
-              <button class="btn btn-outline-secondary" type="button" id="imageSizeReset" @click="resetSize">{{ t('common.reset') }}</button>
+              <button class="btn btn-outline-secondary" type="button" id="imageSizeReset" @click="resetSize" :aria-label="t('editor.resetImageSize')">{{ t('common.reset') }}</button>
             </div>
           </div>
         </div>
@@ -280,7 +290,7 @@
             </div>
           </div>
           <!-- 保存のメッセージ。手順が読めないときのエラーもここに出す（高さはいつも確保。入力欄の下に出すと、入力の途中で出たり消えたりして下が上下するため） -->
-          <div class="my-alg-message small d-flex align-items-center gap-2 mb-2" id="myAlgMessage" :class="algError || myAlgMessage.kind === 'error' ? 'text-danger' : 'text-success'" aria-live="polite" v-show="!showFacelets">
+          <div class="my-alg-message small d-flex align-items-center gap-2 mb-2" id="myAlgMessage" :class="algError || myAlgMessage.kind === 'error' ? 'my-alg-error' : 'my-alg-ok'" aria-live="polite" v-show="!showFacelets">
             <span class="text-truncate" :title="myAlgText">{{ myAlgText }}</span>
             <button type="button" class="btn btn-link btn-sm p-0 flex-none my-alg-undo" v-if="myAlgMessage.undo && !algError" @click="myAlgMessage.undo()">{{ t('myAlg.undo') }}</button>
           </div>
@@ -526,7 +536,7 @@
                 </div>
               </div>
             </div>
-            <button class="btn btn-outline-secondary btn-sm" type="button" id="resetState" @click="resetState">{{ t('common.reset') }}</button>
+            <button class="btn btn-outline-secondary btn-sm" type="button" id="resetState" @click="resetState" :aria-label="t('editor.resetStickerColors')">{{ t('common.reset') }}</button>
             <p class="ms-3">
               {{ t('editor.stateLegendN') }} <br />
               {{ t('editor.stateLegendO') }} <br />
@@ -575,7 +585,7 @@
             <input class="me-3 mb-1" type="color" id="arrowColor" v-model="arrowColor" />
 
             <button type="submit" class="btn btn-outline-secondary btn-sm me-1 mb-1" id="addArrow" @click="addArrow">{{ t('editor.add') }}</button>
-            <button type="submit" class="btn btn-outline-secondary btn-sm mb-1" id="resetArrow" @click="resetArrow">{{ t('common.reset') }}</button>
+            <button type="submit" class="btn btn-outline-secondary btn-sm mb-1" id="resetArrow" @click="resetArrow" :aria-label="t('editor.resetArrow')">{{ t('common.reset') }}</button>
           </div>
 
           <div class="input-group form-inline mb-2">
@@ -640,7 +650,7 @@
             <button type="submit" class="btn btn-outline-secondary btn-sm mb-1" @click="rotateScheme('x')">x</button>
             <button type="submit" class="btn btn-outline-secondary btn-sm mb-1" @click="rotateScheme('y')">y</button>
             <button type="submit" class="btn btn-outline-secondary btn-sm me-2 mb-1" @click="rotateScheme('z')">z</button>
-            <button type="submit" class="btn btn-outline-secondary btn-sm mb-1" @click="resetScheme">{{ t('common.reset') }}</button>
+            <button type="submit" class="btn btn-outline-secondary btn-sm mb-1" @click="resetScheme" :aria-label="t('editor.resetFaceColors')">{{ t('common.reset') }}</button>
           </div>
           <div class="row">
             <div class="col-md-6 col-lg-2">
@@ -686,7 +696,7 @@
                 <input type="text" class="form-control" id="rotateAngle1" v-model.number="rotateAngle1" disabled />
                 <button class="btn btn-outline-secondary" type="button" @click="rotateAngle1 = decrementNumber(rotateAngle1,-180,1)">-</button>
                 <button class="btn btn-outline-secondary" type="button" @click="rotateAngle1 = incrementNumber(rotateAngle1,180,1)">+</button>
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="restRotateAngle1" @click="restRotateAngle1">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="restRotateAngle1" @click="restRotateAngle1" :aria-label="t('editor.resetRotation1')">{{ t('common.reset') }}</button>
               </div>
             </div>
             <div class="col-md-6 d-flex align-items-center">
@@ -705,7 +715,7 @@
                 <input type="text" class="form-control" id="rotateAngle2" v-model.number="rotateAngle2" disabled />
                 <button class="btn btn-outline-secondary" type="button" @click="rotateAngle2 = decrementNumber(rotateAngle2,-180,1)">-</button>
                 <button class="btn btn-outline-secondary" type="button" @click="rotateAngle2 = incrementNumber(rotateAngle2,180,1)">+</button>
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="restRotateAngle2" @click="restRotateAngle2">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="restRotateAngle2" @click="restRotateAngle2" :aria-label="t('editor.resetRotation2')">{{ t('common.reset') }}</button>
               </div>
             </div>
             <div class="col-md-6 d-flex align-items-center">
@@ -724,7 +734,7 @@
                 <input type="text" class="form-control" id="rotateAngle3" v-model.number="rotateAngle3" disabled />
                 <button class="btn btn-outline-secondary" type="button" @click="rotateAngle1 = decrementNumber(rotateAngle3,-180,1)">-</button>
                 <button class="btn btn-outline-secondary" type="button" @click="rotateAngle1 = incrementNumber(rotateAngle3,180,1)">+</button>
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="restRotateAngle3" @click="restRotateAngle3">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="restRotateAngle3" @click="restRotateAngle3" :aria-label="t('editor.resetRotation3')">{{ t('common.reset') }}</button>
               </div>
             </div>
             <div class="col-md-6 d-flex align-items-center">
@@ -746,7 +756,7 @@
                 </select>
                 <div class="input-group form-inline" v-show="background === 'n'">
                   <input type="color" class="form-control" id="backgroundColor" v-model="backgroundColor" :aria-label="t('editor.bgColor')" />
-                  <button class="btn btn-outline-secondary btn-sm" type="button" id="resetBackground" @click="resetBackground">{{ t('common.reset') }}</button>
+                  <button class="btn btn-outline-secondary btn-sm" type="button" id="resetBackground" @click="resetBackground" :aria-label="t('editor.resetBgColor')">{{ t('common.reset') }}</button>
                 </div>
               </div>
             </div>
@@ -754,14 +764,14 @@
               <label class="form-label" for="cubeColor">{{ t('editor.cubeColor') }}</label>
               <div class="input-group form-inline mb-2">
                 <input type="color" class="form-control" id="cubeColor" v-model="cubeColor" />
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetCubecolor" @click="resetCubecolor">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetCubecolor" @click="resetCubecolor" :aria-label="t('editor.resetCubeColor')">{{ t('common.reset') }}</button>
               </div>
             </div>
             <div class="col-xs-12 col-md-4">
               <label class="form-label" for="maskColor">{{ t('editor.maskColor') }}</label>
               <div class="input-group form-inline mb-2">
                 <input type="color" class="form-control" id="maskColor" v-model="maskColor" />
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetMaskcolor" @click="resetMaskcolor">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetMaskcolor" @click="resetMaskcolor" :aria-label="t('editor.resetMaskColor')">{{ t('common.reset') }}</button>
               </div>
             </div>
           </div>
@@ -776,7 +786,7 @@
                 <input type="text" class="form-control" id="cubeOpacity" v-model.number="cubeOpacity" disabled />
                 <button class="btn btn-outline-secondary" type="button" @click="cubeOpacity = decrementNumber(cubeOpacity,0,1)">-</button>
                 <button class="btn btn-outline-secondary" type="button" @click="cubeOpacity = incrementNumber(cubeOpacity,100,1)">+</button>
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetCubeOpacity" @click="restCubeOpacity">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetCubeOpacity" @click="restCubeOpacity" :aria-label="t('editor.resetCubeOpacity')">{{ t('common.reset') }}</button>
               </div>
             </div>
             <div class="col-md-6 d-flex align-items-center">
@@ -788,7 +798,7 @@
                 <input type="text" class="form-control" id="stickerOpacity" v-model.number="stickerOpacity" disabled />
                 <button class="btn btn-outline-secondary" type="button" @click="stickerOpacity = decrementNumber(stickerOpacity,0,1)">-</button>
                 <button class="btn btn-outline-secondary" type="button" @click="stickerOpacity = incrementNumber(stickerOpacity,100,1)">+</button>
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetStickerOpacity" @click="resetStickerOpacity">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetStickerOpacity" @click="resetStickerOpacity" :aria-label="t('editor.resetStickerOpacity')">{{ t('common.reset') }}</button>
               </div>
             </div>
             <div class="col-md-6 d-flex align-items-center">
@@ -800,7 +810,7 @@
                 <input type="text" class="form-control" id="dist" v-model.number="dist" disabled />
                 <button class="btn btn-outline-secondary" type="button" @click="dist = decrementNumber(dist,1,1)">-</button>
                 <button class="btn btn-outline-secondary" type="button" @click="dist = incrementNumber(dist,100,1)">+</button>
-                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetDist" @click="resetDist">{{ t('common.reset') }}</button>
+                <button class="btn btn-outline-secondary btn-sm" type="button" id="resetDist" @click="resetDist" :aria-label="t('editor.resetDist')">{{ t('common.reset') }}</button>
               </div>
             </div>
             <div class="col-md-6 d-flex align-items-center">
@@ -809,6 +819,7 @@
           </div>
         </div>
       </div>
+      </main>
     </div>
 
     <script src="js/store.js"></script>

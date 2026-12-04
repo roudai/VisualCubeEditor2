@@ -1202,6 +1202,7 @@
     const image = el('div', 'case-image');
     const colors = P.caseColors(c, display.scheme, set);
     D.draw(image, colors.ucolor, colors.scolor, { size: 96, border: display.border });
+    image.setAttribute('aria-hidden', 'true'); // 隣にケース名があるので、画像は読み上げない
 
     const body = el('div', 'practice-result-body');
     const head = el('div', 'd-flex flex-wrap align-items-baseline gap-2');
@@ -1378,6 +1379,7 @@
       const image = el('div', 'case-image');
       const colors = P.caseColors(c, display.scheme, set);
       D.draw(image, colors.ucolor, colors.scolor, { size: 72, border: display.border });
+      image.setAttribute('aria-hidden', 'true'); // 隣にケース名があるので、画像は読み上げない
       const text = el('div', 'practice-ll-case-text');
       text.append(el('div', 'practice-case-name', `${set.toUpperCase()} ${c.name}`), el('div', 'practice-case-alg', c.alg));
       b.append(image, text);
@@ -1578,6 +1580,7 @@
       const image = el('div', 'case-image');
       const colors = P.caseColors(c, display.scheme, set);
       D.draw(image, colors.ucolor, colors.scolor, { size: 72, border: display.border });
+      image.setAttribute('aria-hidden', 'true'); // 隣にケース名があるので、画像は読み上げない
       box.append(image);
     }
     box.append(body, close);
