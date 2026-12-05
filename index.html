@@ -108,7 +108,7 @@
       <div id="app" v-cloak>
         <!-- 画像：下にスクロールしても画面の上に残す。表示は画面の高さの 35% まで（css/common.css の .editor-preview。描く大きさ・PNG は画像サイズのまま） -->
         <div id="editorPreview" class="editor-preview text-center sticky-top border-bottom mb-2" v-bind:style="{ height: 'calc(min(' + imageHeight + 'px, 35vh) + 30px)' }">
-          <!-- 色を直接指定・Plan 表示のときは、画像のステッカーを押して色を選べる（js/state-picker.js） -->
+          <!-- Plan 表示のときは、画像のステッカーを押して色を選べる（3x3 はどの種類でも、ほかの大きさは色を直接指定のとき。js/state-picker.js） -->
           <div id="visualcube" role="img" :aria-label="t('editor.previewAria')" :class="{ pickable: canPickSticker }" @click="onPreviewClick"></div>
           {{ algorithm }}
         </div>
@@ -296,6 +296,8 @@
           </div>
 
           <div v-show="showFacelets">
+            <!-- 画像のクリックでも色を変えられることの案内（押せるとき＝Plan 表示・6x6x6 まで。js/state-picker.js） -->
+            <div class="small text-body-secondary mb-2" v-if="cubeView === 'plan' && cubeSize <= 6">{{ t('editor.stickerHint') }}</div>
             <div class="row">
               <div class="input-group form-inline mb-2">
                 <div v-if="cubeSize === 6" class="col-2" v-for="n in 36">

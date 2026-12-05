@@ -1,8 +1,11 @@
 // エディタ（index.html）の「色を直接指定」で、上の画像のステッカーを押して色を選ぶ。js/main.js の Vue アプリに mixin として組み込む（window.StatePicker）。
 // MegaminxImageEditor 1b532b5（state-editor.js の画像のクリック）に当たる。仕様: reference/PLL_SPEC.md「色を直接指定」
 //
-// - 反応するのは、色を直接指定・Plan 表示のときだけ（色を直接指定は 1x1x1〜6x6x6。3D などの表示は当たり判定を作っていない）。
-//   そのときだけカーソルを指にする（.pickable）
+// - 反応するのは Plan 表示のときだけ（3D などの表示は当たり判定を作っていない）。3x3 はどの種類でも、ほかの大きさ（1x1x1〜6x6x6）は
+//   色を直接指定のときだけ。そのときだけカーソルを指にする（.pickable）。MegaminxImageEditor d789415
+// - 手順の種類（この手順で揃う状態・手順を回した状態）で違う色を選んだら、今の画像と同じ状態を js/cube-state.js で計算して
+//   faceletsU3〜faceletsB3 に書き込み、色を直接指定に切り替えてから 1 枚だけ変える（同じ色なら何もしない・種類も変えない）。
+//   手順から状態を計算できるのは 3x3 だけ（srVisualizer は状態の計算を外に出していない）なので、ほかの大きさは手順の種類では押せない
 // - 押したステッカー（js/plan-hit.js の hitTest。U 面と側面の上の段の縁）の色のパレットを、押した位置の下に出す。
 //   パレットは下のプルダウンと同じ選択肢（u r f d l b n o t）。u〜b は画像と同じ今の配色の色で出す
 // - 同じステッカーをもう一度押す・パレットの外を押す・Esc・スクロール・画面の大きさの変更で閉じる
@@ -11,6 +14,7 @@
 (function () {
   'use strict';
   const H = window.PlanHit;
+  const FACES = ['U', 'R', 'F', 'D', 'L', 'B']; // facelets の並び（js/cube-state.js の状態と同じ）
   const PALETTE_WIDTH = 5 * 32 + 4 * 6 + 2 * 8; // 5 列（32px・間 6px・内側 8px）。左右がはみ出さないように置くのに使う
 
   window.StatePicker = {
@@ -20,7 +24,24 @@
     computed: {
       // 画像のステッカーを押して色を選べるか
       canPickSticker() {
-        return this.algtype === 'state' && this.cubeSize >= 1 && this.cubeSize <= 6 && this.cubeView === 'plan';
+        if (this.cubeView !== 'plan') return false;
+        if (this.algtype === 'state') return this.cubeSize >= 1 && this.cubeSize <= 6;
+        return this.cubeSize === 3;
+      },
+      // 今の画像のステッカー（facelets と同じ記号・並び）。色を直接指定なら入力した値、手順の種類なら手順から計算した値。
+      // 計算できない（読めない手順・3x3 以外）ときは null
+      imageFacelets() {
+        if (this.algtype === 'state') return null; // 色を直接指定は facelets を直接読む（pickerValue）
+        if (this.cubeSize !== 3) return null;
+        // 描画と同じ手順（js/editor-cases.js の algForDraw）を、描画（srVisualizer）と同じように回す（case は逆手順）
+        const alg = this.algorithm ? this.algForDraw() : '';
+        if (alg === null) return null;
+        try {
+          const state = window.CubeState.applyAlg(alg, { inverse: this.algtype === 'case' });
+          return state.map((face) => face.toLowerCase());
+        } catch (e) {
+          return null;
+        }
       },
       // パレットの選択肢（下のプルダウンと同じ並び）。u〜b は今の配色（画像と同じ色）
       pickerColors() {
@@ -30,11 +51,15 @@
       // 開いているステッカーの今の色（選ばれている印を付ける）
       pickerValue() {
         if (!this.picker) return null;
+        if (this.algtype !== 'state') {
+          const all = this.imageFacelets;
+          return all ? all[FACES.indexOf(this.picker.face) * 9 + this.picker.index] : null;
+        }
         return this['facelets' + this.picker.face + this.picker.size][this.picker.index];
       },
     },
     watch: {
-      // 押せなくなったら閉じる（種類・表示を変えたとき）
+      // 押せなくなったら閉じる（種類・表示を変えたとき。手順の種類から色を直接指定に切り替えても 3x3 なら押せるまま）
       canPickSticker(on) {
         if (!on) this.closePicker();
       },
@@ -53,6 +78,7 @@
         const y = -0.9 + ((e.clientY - rect.top) / rect.height) * 1.8;
         const hit = H.hitTest(x, y, this.dist, this.cubeSize);
         if (!hit) return; // 背景：document の click で閉じる
+        if (this.algtype !== 'state' && !this.imageFacelets) return; // 読めない手順（画像は前のまま）：色を引き継げないので開かない
         e.stopPropagation();
         if (this.picker && this.picker.face === hit.face && this.picker.index === hit.index) {
           this.closePicker();
@@ -70,6 +96,22 @@
       },
       choosePickerColor(key) {
         if (!this.picker) return;
+        if (key === this.pickerValue) {
+          this.closePicker(); // 同じ色：何も変えない（種類も変えない）
+          return;
+        }
+        if (this.algtype !== 'state') {
+          // 手順の種類：今の画像の状態を 3x3 の facelets に写してから、色を直接指定に切り替える
+          const all = this.imageFacelets;
+          if (!all) {
+            this.closePicker();
+            return;
+          }
+          FACES.forEach((face, i) => {
+            this['facelets' + face + '3'] = all.slice(i * 9, i * 9 + 9);
+          });
+          this.algtype = 'state';
+        }
         this['facelets' + this.picker.face + this.picker.size][this.picker.index] = key;
         this.closePicker();
       },

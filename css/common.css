@@ -616,7 +616,7 @@ html {
   height: auto;
   margin: 0 auto;
 }
-/* 色を直接指定・Plan 表示のときは、画像のステッカーを押して色を選べる（js/state-picker.js） */
+/* Plan 表示のときは、画像のステッカーを押して色を選べる（3x3 はどの種類でも。手順の種類で色を変えたら色を直接指定に切り替わる。js/state-picker.js） */
 .editor-preview #visualcube.pickable img {
   cursor: pointer;
 }
