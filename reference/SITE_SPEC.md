@@ -1,5 +1,11 @@
 # サイト全体の仕様
 
+## 公開先
+- 公開は GitHub Pages で、独自ドメイン `https://visualcube.roudai.net/`。GitHub Pages は `/pll` で `pll.html` を返すので、ページへのリンクには `.html` を付けない（ローカルの `tools/serve.js` も同じ形で返す）
+  - ドメインはリポジトリ直下の `CNAME`（中身は `visualcube.roudai.net` の 1 行）で決まる。消すと独自ドメインが外れるので消さない
+  - Megaminx Image Editor は別のドメイン `https://megaminx.roudai.net/`（MegaminxImageEditor cf85890 で `roudai.github.io` から移った）。ドメインが別なので localStorage は共有しない。ログイン（Firebase・Facebook アプリ）は共通なので、承認済みドメイン・アプリドメインには両方を入れる（reference/CLOUD_SYNC_SPEC.md「Firebase の設定」）
+  - 手順表 PDF のフッター・リンクのカード（OGP）の URL もこのドメインで書く
+
 ## テーマ（ライト・ダーク）
 MegaminxImageEditor ab7e86f から移植。
 

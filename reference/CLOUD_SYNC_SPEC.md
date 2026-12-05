@@ -21,7 +21,7 @@ MegaminxImageEditor の `reference/CLOUD_SYNC_SPEC.md` を VisualCube Editor 用
     - 種類ごとの文書に書けなかったとき（Firebase コンソールのルールが古いなど）は、記録を本体に入れた以前の形（PLL・OLL・COLL・ZBLL は合わせて、ソルブはそれぞれ最新 2000 件）で本体だけ書き、保存の状態はエラーにする（ほかの変更は失わない）
 - Firebase プロジェクト（`roudainet-cube-tools`）とアカウントは Megaminx Image Editor と共通。各アプリは `users/{uid}/apps/<アプリ名>` に保存し、互いの保存先はぶつからない
   - ほかのアプリも同じ形（`{ json, savedAt }`）で保存する。アプリを増やしたら `firestore.rules` の `appIds()` と `logDoc()` に名前を足す
-  - localStorage のキーの頭は `visualcube-editor:`（`Store.PREFIX`）。Megaminx Image Editor（`megaminx-image-editor:`）と同じドメインに置いても混ざらない
+  - localStorage のキーの頭は `visualcube-editor:`（`Store.PREFIX`）。Megaminx Image Editor（`megaminx-image-editor:`）と同じドメインに置いても混ざらない（今は VisualCube Editor が `visualcube.roudai.net`、Megaminx Image Editor が `megaminx.roudai.net` でドメインが別なので、localStorage もその容量も共有しない。Megaminx Image Editor が `roudai.github.io` にあったころの名残り）
 - `firestore.rules`：本人の `users/{uid}/apps/{アプリ名}` だけ読み書きでき、中身は `json`（50万文字未満の文字列）と `savedAt` だけ（プロジェクト共通のルール）。作る・書き換えるのはルールの `appIds()` に書いたアプリ名（`megaminx-image-editor`・`visualcube-editor`）と、その練習の記録の文書 `<アプリ名>-log-<種類>`（`logDoc()`）だけ。種類は決めた名前だけを許す：VisualCube Editor は `pll`・`oll`・`coll`・`zbll`・`full`・`ll`（`Store.LOG_SETS`）、Megaminx Image Editor は `pll`・`oll`・`full`・`ll`（名前を決めておかないと、自分のアカウントの下に大きな文書をいくらでも作れてしまうため。Megaminx Image Editor のルールの変更に合わせた）。種類を増やしたら `Store.LOG_SETS` と `firestore.rules` の両方に足して Firebase コンソールに貼り直す（`test/store.test.js` で両方がそろっているかを確かめる）。アプリを増やしたら `appIds()` と `logDoc()` の両方に名前を足して Firebase コンソールに貼り直す。
   このリポジトリの `firestore.rules` は Megaminx Image Editor のものと同じ内容（どちらか片方を直したら、もう片方も同じ内容にする）
 
@@ -94,7 +94,7 @@ MegaminxImageEditor の `reference/CLOUD_SYNC_SPEC.md` を VisualCube Editor 用
 - 文は `js/i18n.js`（`account.*`）、見た目は `css/common.css`
 
 ## プライバシーポリシーとデータの削除（`privacy.html`・`js/privacy.js`）
-- 保存する情報には、練習の記録（タイム・日時・ケース・判定、ソルブのスクランブルとペナルティ）と練習の設定も含める。冒頭の文も「設定や練習の記録など」にする。制定日は公開日の 2026年12月8日（英語は December 8, 2026）。公開前に直した分は改定として残さず、改定日は公開後に直したときから書く（MegaminxImageEditor bc07ca1・0c7de6f）。ブラウザへの保存の項には、ログイン中にアカウントの名前・メールアドレス・写真の URL・ログイン方法をブラウザに覚えること（ログアウトで消す）を書く
+- 保存する情報には、練習の記録（タイム・日時・ケース・判定、ソルブのスクランブルとペナルティ）と練習の設定も含める。冒頭の文も「設定や練習の記録など」にする。制定日は公開日の 2026年12月6日（英語は December 6, 2026。MegaminxImageEditor cf85890 で移植元の公開日が 12月6日になり、こちらも同じ日に公開する）。公開前に直した分は改定として残さず、改定日は公開後に直したときから書く（MegaminxImageEditor bc07ca1・0c7de6f）。ブラウザへの保存の項には、ログイン中にアカウントの名前・メールアドレス・写真の URL・ログイン方法をブラウザに覚えること（ログアウトで消す）を書く
 - 本文は日本語・英語の両方を HTML に書き、言語の切り替えに合わせて片方を出す（ログインで受け取る情報・保存する情報・使い方・保存先・アクセス解析（Google Analytics）・削除の方法・問い合わせ先。運営は roudai.net）
 - 保存先の項には、保存した内容はほかの利用者から読み書きできないこと（運営者は削除の依頼などで必要なときだけ扱う。「本人だけ」とは書かない）と、ページの表示で接続する先（GitHub Pages・jsDelivr の Bootstrap と Vue・cdnjs のエディタの lodash・gstatic の Firebase、ログイン中は各サービスの画像のサーバ）に IP アドレスなどが送られること、サーバが日本の国外にあることを書く。接続する先を増やしたら（CDN・解析など）ここも直す（MegaminxImageEditor e4d6201）
 - 問い合わせ先：データの削除・個人情報は Google フォーム（https://forms.gle/MCbWH7WiTSkLho618。Megaminx Image Editor と共通。返事は入力されたメールアドレスに送り、そこからの返信で本人を確かめる。削除は Firebase のコンソールで Authentication のユーザーと Firestore の `users/{uid}/apps` の下の文書を消す）。不具合や要望は GitHub の Issues（公開なので個人情報を書かないよう添える）（MegaminxImageEditor f165ddc）
@@ -121,11 +121,11 @@ MegaminxImageEditor の `reference/CLOUD_SYNC_SPEC.md` を VisualCube Editor 用
 プロジェクト・ログイン方法・Firestore は Megaminx Image Editor で設定済みのものをそのまま使う（手順は MegaminxImageEditor の `reference/CLOUD_SYNC_SPEC.md`）。
 VisualCube Editor を公開するときに足すこと：
 
-1. Authentication → 設定 → 承認済みドメインに `visualcube.roudai.net` を追加する（`localhost` は最初から入っている）
+1. Authentication → 設定 → 承認済みドメインに `visualcube.roudai.net` を追加する（`localhost` は最初から入っている）。Megaminx Image Editor の `megaminx.roudai.net` も入れておく（同じプロジェクトなので両方要る）。**設定済み**（2026-12-06、ユーザーが確認）
 2. Firestore の「ルール」が、`appIds()` に `visualcube-editor` を含む版（このリポジトリの `firestore.rules`）になっているか確かめ、違えば貼って公開する。
    古い版のままだと `users/{uid}/apps/visualcube-editor` を作れず、保存の状態が赤（エラー）になる
 3. Google / GitHub / Facebook のリダイレクト URI は Firebase の `https://<project-id>.firebaseapp.com/__/auth/handler` のままなので、追加は要らない見込み（未確認）
-4. Facebook アプリ（開発者サイト）の「アプリドメイン」「ウェブサイト」に `visualcube.roudai.net` を足す必要があるか、アプリが「ライブ」かは未確認
+4. Facebook アプリ（開発者サイト。2 つのサイトで共通のアプリ「Cube Tools」）の「アプリの設定」→「ベーシック」の「アプリドメイン」に `megaminx.roudai.net` と `visualcube.roudai.net` の両方を入れる（片方だけにすると、もう片方のサイトで Facebook のログインが通らなくなるおそれがある。Megaminx Image Editor の仕様書は `megaminx.roudai.net` だけを書いているので、そちらを見て直すときに消さない）。プライバシーポリシー・利用規約の URL は Megaminx Image Editor のもの、ユーザーデータの削除は共通の Google フォーム（https://forms.gle/MCbWH7WiTSkLho618 ）。**設定済み**（2026-12-06、ユーザーが確認）。アプリが「ライブ」かは、公開したサイトで管理者ではないアカウントでログインして確かめる
 5. 公開したサイトで、3つの方法のログイン・同じメールのアカウントのリンク・データの削除を確かめる
 
 公開（`main` へのマージ）で自動的にサイトが更新される場合は、1・2 が済むまでマージしない（ログインのボタンは出るのに、ログインや保存が失敗する状態で公開されるため）。
