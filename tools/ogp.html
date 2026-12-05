@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+  リンクのカード（OGP の og:image。note・X・Facebook などにリンクを貼ったときのサムネイル）の画像を作るページ（サイトからはリンクしない）。
+  MegaminxImageEditor 7ada77d の tools/ogp.html に当たる。仕様: reference/SITE_SPEC.md「リンクのカード（OGP）」
+  node tools/serve.js → http://localhost:8765/tools/ogp.html を開き、「保存」で img/ogp.png に置く。
+  ブラウザを使わずに作るとき（canvas はページの左上の 1200×630 ちょうどに置いている）：
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless --hide-scrollbars \
+      --window-size=1200,630 --screenshot=img/ogp.png http://localhost:8765/tools/ogp.html
+  画像は 1200×630。崩した 3x3 の立体図（エディタと同じ library/srVisualizer.min.js の既定の表示・配色。ファビコンと同じ雰囲気）とサイト名。
+  サービスによっては真ん中の正方形だけに切り抜くので、絵と文字は真ん中の 630×630 の中に収める。
+-->
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>OGP image</title>
+  <style>
+    body { font: 14px sans-serif; margin: 0; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+  <canvas id="ogp" width="1200" height="630"></canvas>
+  <a id="save" download="ogp.png">保存：ogp.png</a>
+  <script src="../library/srVisualizer.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+      const ALG = "R2 F' U2 R U F2 L' B2"; // 上・前・右の 3 面にいろいろな色が出る手順
+      const W = 1200, H = 630, SIZE = 440; // キューブの画像の大きさ
+
+      const canvas = document.getElementById('ogp');
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f3f5f8';
+      ctx.fillRect(0, 0, W, H);
+
+      // srVisualizer は SVG を描くので、画像にしてから canvas に貼る
+      const box = document.createElement('div');
+      window['sr-visualizer'].cubeSVG(box, { algorithm: ALG, width: SIZE, height: SIZE });
+      const svg = box.querySelector('svg');
+      const image = new Image();
+      image.onload = () => {
+        ctx.drawImage(image, (W - SIZE) / 2, 40, SIZE, SIZE);
+
+        ctx.fillStyle = '#212529';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'alphabetic';
+        ctx.font = 'bold 44px "Helvetica Neue", Helvetica, Arial, sans-serif';
+        ctx.fillText('VisualCube Editor 3.0', W / 2, 560);
+
+        document.getElementById('save').href = canvas.toDataURL('image/png');
+      };
+      image.src = 'data:image/svg+xml,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+    })();
+  </script>
+</body>
+</html>
