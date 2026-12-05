@@ -13,3 +13,15 @@ MegaminxImageEditor ab7e86f から移植。
   - 新しく色を書くときは直接書かず、トークンを使う（無ければ足して、ダークの値も決める）。色付きのボタン・札の上の白い文字、影、フォーカスの青い枠はそのままでよい
   - ナビバーは `bg-body-tertiary`（`bg-light` はダークでも明るいままなので使わない）。エディタの上に残す画像の欄（`.editor-preview`）は `bg-white` をやめ、`--mx-bg` の背景にする
 - テーマで変えないもの：キューブの画像（エディタ・一覧・練習・記録。線の色・背景はエディタの設定のまま）、ダウンロードする PNG・ZIP、エディタの色の見本・色を選ぶ欄の色、ログインのボタンの各サービスの色
+
+## リンクのカード（OGP）
+MegaminxImageEditor 7ada77d から移植。
+
+- note・X・Facebook などにリンクを貼ったときにサムネイル付きのカードを出すため、全 10 ページの `<head>` の `<title>` のすぐ後に `description`・`og:type`・`og:site_name`・`og:title`・`og:description`・`og:url`・`og:image`（と大きさ）・`og:locale`・`twitter:card`（`summary_large_image`）を書く
+  - カードを作る側は JS を実行しないので、ページの言語の切り替えは効かない。日本語で書く（`og:title` は `js/i18n.js` の日本語の `title.*` と同じ）
+  - タイトル・説明・`og:url` はページごと、画像は全ページ共通の `img/ogp.png`
+  - `og:url`・`og:image` は完全な URL が要るので、公開先 `https://visualcube.roudai.net/` で書く（ページは `https://visualcube.roudai.net/pll` のように `.html` なし。GitHub Pages と `tools/serve.js` はこの形で返す）
+  - 一覧の説明のケースの数（PLL 21・OLL 57・COLL 40・ZBLL 472）は、データを増やしたら直す
+- 画像 `img/ogp.png`：1200×630。崩した 3x3 の立体図（`library/srVisualizer.min.js` の既定の表示・配色。ファビコンと同じ雰囲気）とサイト名。サービスによっては真ん中の正方形だけに切り抜くので、絵と文字は真ん中の 630×630 に収める
+  - 作り直すとき：`node tools/serve.js` → `tools/ogp.html` を開いて「保存」で `img/ogp.png` に置き換える。ヘッドレスの Chrome で作るコマンドはこのページの頭のコメントにある
+- カードはリンクを貼ったときに作られ、サービスが覚えておく。画像・文を変えたあと、すでに貼ったリンクは貼り直さないと変わらない
