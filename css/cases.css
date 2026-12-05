@@ -316,18 +316,18 @@
 .reset-progress:disabled {
   visibility: hidden;
 }
-/* ZIP でダウンロードの確認（パソコンのみ） */
-.zip-confirm {
+/* ZIP でダウンロード・手順表 PDF の確認（共通の 1 行。パソコンのみ） */
+.download-confirm {
   flex-wrap: wrap;
   align-items: center;
   gap: .5rem;
   margin-bottom: .5rem;
   font-size: .82rem;
 }
-.zip-confirm[hidden] {
+.download-confirm[hidden] {
   display: none !important;
 }
-.zip-confirm-note {
+.download-confirm-note {
   flex-basis: 100%;
   color: var(--mx-text-600);
   font-size: .75rem;
